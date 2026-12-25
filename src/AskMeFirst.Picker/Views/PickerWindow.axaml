@@ -9,7 +9,7 @@
         CanResize="False"
         ShowInTaskbar="True"
         Width="720"
-        Height="440">
+        Height="472">
 
     <Window.Styles>
         <Style Selector="Button#PART_BrowserButton">
@@ -47,9 +47,25 @@
         <Style Selector="RadioButton.rememberOption:focus:pointerover Border.rememberOptionCard">
             <Setter Property="Background" Value="{DynamicResource Token.Accent.SoftBgHover}" />
         </Style>
+
+        <Style Selector="Border.key">
+            <Setter Property="Background" Value="{DynamicResource Token.Surface.Elevated}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Token.Border.Default}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="6,1" />
+        </Style>
+        <Style Selector="Border.key TextBlock">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource Token.Text.Dim}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </Window.Styles>
 
-    <Grid Margin="16" RowDefinitions="Auto,*">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto">
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
             <TextBlock Text="{Binding DisplayUrl}"
@@ -154,7 +170,7 @@
                                                  Margin="0,2">
                                         <Border Classes="rememberOptionCard">
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Label}" />
+                                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding UnavailableReason}"
                                                            FontSize="10"
                                                            Foreground="{DynamicResource Token.Text.Dim}"
@@ -170,6 +186,27 @@
             </Border>
 
         </Grid>
+
+        <StackPanel Name="KeyHints" Grid.Row="2" Orientation="Horizontal" Spacing="20" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Classes="key">
+                    <TextBlock Text="{Binding HotkeyRange}" />
+                </Border>
+                <TextBlock Classes="hint" Text="Open" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPrivateHint}">
+                <Border Classes="key">
+                    <TextBlock Text="{Binding PrivateHotkeyRange}" />
+                </Border>
+                <TextBlock Classes="hint" Text="Open in a private window" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Classes="key">
+                    <TextBlock Text="Esc" />
+                </Border>
+                <TextBlock Classes="hint" Text="Cancel" />
+            </StackPanel>
+        </StackPanel>
 
     </Grid>
 </Window>

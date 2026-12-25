@@ -65,6 +65,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CommitCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CommitPrivateCommand))]
     private PickerStatus _status;
 
     [ObservableProperty]
@@ -78,8 +79,21 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
 
     public PickerResult Result => _result;
 
+    /// <summary>The number keys that open a browser, such as "1–3".</summary>
+    public string HotkeyRange => BrowserOptions.Count > 1 ? $"1–{Math.Min(BrowserOptions.Count, 9)}" : "1";
+
+    public string PrivateHotkeyRange => $"Ctrl+{HotkeyRange}";
+
+    public bool HasPrivateHint => BrowserOptions.Any(o => o.SupportsPrivate);
+
     [RelayCommand(CanExecute = nameof(CanCommit))]
-    private void Commit()
+    private void Commit() => Open(isPrivate: false);
+
+    /// <summary>Opens the selected browser in a private window, or does nothing when it has none.</summary>
+    [RelayCommand(CanExecute = nameof(CanCommit))]
+    private void CommitPrivate() => Open(isPrivate: true);
+
+    private void Open(bool isPrivate)
     {
         if (SelectedBrowserIndex < 0 || SelectedBrowserIndex >= BrowserOptions.Count)
         {
@@ -94,11 +108,17 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
             return;
         }
 
+        BrowserOptionViewModel browserOpt = BrowserOptions[SelectedBrowserIndex];
+        if (isPrivate && !browserOpt.SupportsPrivate)
+        {
+            _logger.LogWarn($"Commit aborted: {browserOpt.Browser.DisplayName} has no private window option.");
+            return;
+        }
+
         Status = PickerStatus.Committing;
         _cts.Cancel();
 
-        BrowserOptionViewModel browserOpt = BrowserOptions[SelectedBrowserIndex];
-        Browser browser = browserOpt.Browser;
+        Browser browser = browserOpt.Browser with { Private = isPrivate };
         if (browserOpt.Profile is not null)
         {
             browser = browser with { Profile = browserOpt.Profile };
@@ -107,16 +127,19 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         bool ruleWritten = false;
         if (rememberOpt.Kind != RememberKind.Once && _configWriter is not null)
         {
-            Rule rule = BuildRememberRule(rememberOpt.Kind);
+            Rule rule = BuildRememberRule(rememberOpt.Kind, isPrivate);
             ruleWritten = TryWriteRule(rule, ProfileSpec.For(browser.Id, browser.Profile));
         }
 
-        _recentPicks.Append(new RecentPickEntry(
-            Timestamp: DateTimeOffset.UtcNow,
-            Url: _request.OriginalUrl,
-            BrowserId: browser.Id,
-            ProfileId: browser.Profile?.DirectoryName,
-            RuleWritten: ruleWritten));
+        if (!isPrivate)
+        {
+            _recentPicks.Append(new RecentPickEntry(
+                Timestamp: DateTimeOffset.UtcNow,
+                Url: _request.OriginalUrl,
+                BrowserId: browser.Id,
+                ProfileId: browser.Profile?.DirectoryName,
+                RuleWritten: ruleWritten));
+        }
 
         _logger.LogInfo($"Picker committed: {browser.DisplayName} ({rememberOpt.Kind})");
         _result = new Launched(browser, _finalUrl);
@@ -219,7 +242,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         ];
     }
 
-    private Rule BuildRememberRule(RememberKind kind)
+    private Rule BuildRememberRule(RememberKind kind, bool isPrivate)
     {
         string host = _request.OriginalUrl.Host;
 
@@ -241,6 +264,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         RuleThen then = new()
         {
             Browser = browserOpt.Browser.Id,
+            Private = isPrivate,
         };
 
         return new Rule

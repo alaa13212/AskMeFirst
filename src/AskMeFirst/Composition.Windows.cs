@@ -23,6 +23,7 @@ internal static partial class Composition
         services.AddSingleton<IBrowserProfileDetector, WindowsBrowserProfileDetector>();
         services.AddSingleton<IConfigPathResolver, WindowsConfigPathResolver>();
         services.AddSingleton<IIconProvider, WindowsIconProvider>();
+        services.AddSingleton<ICursorLocator, WindowsCursorLocator>();
         services.AddSingleton<INotifier, WindowsNotifier>();
         services.AddSingleton<IDefaultBrowserRegistrar>(_ => new WindowsDefaultBrowserRegistrar());
         services.AddSingleton<IOsSettingsOpener, WindowsOsSettingsOpener>();

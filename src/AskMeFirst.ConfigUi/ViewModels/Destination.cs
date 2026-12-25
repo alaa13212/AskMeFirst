@@ -1,4 +1,3 @@
-using AskMeFirst.Core.Launch;
 using AskMeFirst.Core.Models;
 using Avalonia.Media.Imaging;
 
@@ -30,7 +29,7 @@ public sealed class Destination(
 
     public bool HasIcon => icon is not null;
 
-    public bool SupportsPrivate => browser is not null and not { LaunchStrategy: DefaultLaunchStrategy };
+    public bool SupportsPrivate => browser?.LaunchStrategy.SupportsPrivate == true;
 
     public override string ToString() => subtitle is null ? title : $"{title}, {subtitle}";
 }

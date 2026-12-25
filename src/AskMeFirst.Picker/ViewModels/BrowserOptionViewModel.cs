@@ -38,6 +38,8 @@ public sealed class BrowserOptionViewModel : IDisposable
 
     public BrowserProfile? Profile { get; }
 
+    public bool SupportsPrivate => Browser.LaunchStrategy.SupportsPrivate;
+
     public string PrimaryLabel { get; }
 
     public string SubtitleLabel { get; }

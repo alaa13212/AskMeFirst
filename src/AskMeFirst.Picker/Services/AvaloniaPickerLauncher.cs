@@ -21,13 +21,16 @@ public sealed class AvaloniaPickerLauncher : IPickerLauncher
         ILogger logger,
         IConfigWriter? configWriter = null,
         IIconProvider? icons = null,
-        IRecentPicksLog? recentPicks = null)
+        IRecentPicksLog? recentPicks = null,
+        ICursorLocator? cursor = null)
         : this(
             logger,
             configWriter,
             icons ?? new NullIconProvider(),
             recentPicks ?? new NoOpRecentPicksLog(),
-            new WindowPositionProvider(new AvaloniaScreenProvider(TryGetCurrentScreens)))
+            new WindowPositionProvider(
+                new AvaloniaScreenProvider(TryGetCurrentScreens),
+                cursor ?? new NullCursorLocator()))
     {
     }
 
@@ -59,16 +62,9 @@ public sealed class AvaloniaPickerLauncher : IPickerLauncher
                     return;
                 }
 
-                const int width = 720;
-                const int height = 440;
-                WindowPosition pos = _positionProvider.Compute(new WindowSize(width, height));
-
                 PickerWindow window = new(viewModel)
                 {
                     WindowStartupLocation = WindowStartupLocation.Manual,
-                    Position = new PixelPoint(pos.X, pos.Y),
-                    Width = width,
-                    Height = height,
                 };
                 window.Closed += (_, _) =>
                 {
@@ -76,6 +72,9 @@ public sealed class AvaloniaPickerLauncher : IPickerLauncher
                     desktop.Shutdown();
                 };
                 desktop.MainWindow = window;
+
+                WindowPosition pos = _positionProvider.Compute(new WindowSize((int)window.Width, (int)window.Height));
+                window.Position = new PixelPoint(pos.X, pos.Y);
             })
             .StartWithClassicDesktopLifetime(Array.Empty<string>());
 

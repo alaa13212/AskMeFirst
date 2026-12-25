@@ -8,6 +8,8 @@ public sealed class FirefoxLaunchStrategy : IBrowserLaunchStrategy
 {
     public static readonly FirefoxLaunchStrategy Instance = new();
 
+    public bool SupportsPrivate => true;
+
     public string[] BuildArguments(Uri url, BrowserProfile? profile, bool isPrivate = false)
     {
         List<string> args = [];

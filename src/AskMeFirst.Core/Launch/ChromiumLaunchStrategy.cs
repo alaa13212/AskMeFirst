@@ -11,6 +11,8 @@ public sealed class ChromiumLaunchStrategy(string privateFlag) : IBrowserLaunchS
 
     public static readonly ChromiumLaunchStrategy Opera = new("--private");
 
+    public bool SupportsPrivate => true;
+
     public string[] BuildArguments(Uri url, BrowserProfile? profile, bool isPrivate = false)
     {
         List<string> args = [];

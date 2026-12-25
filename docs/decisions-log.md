@@ -549,3 +549,11 @@ Pre-grill fold-in from prototype session. See [`docs/phase-7-design.md`](./phase
 ## 101. The app opens the config window without arguments
 
 **Rationale**: Double-clicking the app used to print help to a console nobody saw. `--help` still prints it.
+
+## 102. The picker opens under the mouse pointer
+
+**Rationale**: The pointer is where the link was clicked, and reading it needs no knowledge of the source app. The "Open with" heading lands under the pointer, so the first browser is one short move away and a stray second click opens nothing. The window stays fully on the pointer's screen. Wayland hides the pointer from apps, so the picker is centered there. Supersedes #64.
+
+## 103. Ctrl opens a private window
+
+**Rationale**: Ctrl with a number, `Enter` or a click. A remembered private pick writes a private rule. Private picks are left out of the history. A browser with no known private option ignores Ctrl picks instead of opening a normal window.

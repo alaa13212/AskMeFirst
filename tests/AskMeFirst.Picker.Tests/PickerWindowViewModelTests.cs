@@ -216,6 +216,36 @@ public class PickerWindowViewModelTests
         }
     }
 
+    [Fact]
+    public void CommitPrivate_RemembersPrivate_AndKeepsTheLinkOutOfHistory()
+    {
+        RecordingConfigWriter writer = new();
+        RecordingPicksLog history = new();
+        PickerRequest request = MakeRequest("https://example.com", browsers: [MakeBrowser("chrome", "Chrome", "/chrome")]);
+        PickerWindowViewModel vm = new(request, new TestLogger(), writer, recentPicks: history);
+        vm.RememberOptions[0].IsSelected = false;
+        vm.RememberOptions[1].IsSelected = true;
+
+        vm.CommitPrivateCommand.Execute(null);
+
+        Assert.True(Assert.IsType<Launched>(vm.Result).Browser.Private);
+        Assert.True(Assert.Single(writer.Rules).Then.Private);
+        Assert.Empty(history.Entries);
+    }
+
+    [Fact]
+    public void CommitPrivate_BrowserWithoutPrivateWindows_KeepsThePickerOpen()
+    {
+        Browser other = MakeBrowser("chrome", "Other", "/other") with { LaunchStrategy = DefaultLaunchStrategy.Instance };
+        PickerWindowViewModel vm = new(MakeRequest("https://example.com", browsers: [other]), new TestLogger());
+
+        vm.CommitPrivateCommand.Execute(null);
+
+        Assert.IsType<Cancelled>(vm.Result);
+        Assert.Equal(PickerStatus.Ready, vm.Status);
+        Assert.False(vm.HasPrivateHint);
+    }
+
     private static Browser MakeBrowser(string id, string displayName, string executablePath)
     {
         return new Browser

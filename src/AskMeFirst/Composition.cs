@@ -83,7 +83,8 @@ internal static partial class Composition
             sp.GetRequiredService<ILogger>(),
             sp.GetRequiredService<IConfigWriter>(),
             sp.GetRequiredService<IIconProvider>(),
-            sp.GetRequiredService<IRecentPicksLog>()));
+            sp.GetRequiredService<IRecentPicksLog>(),
+            sp.GetRequiredService<ICursorLocator>()));
         services.AddSingleton<RuleRouter>(sp => new RuleRouter(
             sp.GetRequiredService<IReadOnlyList<ITargetResolver>>(),
             sp.GetRequiredService<IRoutingExecutor>(),

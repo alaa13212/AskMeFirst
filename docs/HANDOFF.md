@@ -16,12 +16,14 @@ Phases 0 to 7 work. The config window follows the mockup the user chose: Rules, 
 - Config window in `src/AskMeFirst.ConfigUi`, opened by `askmefirst config` or without arguments.
 - `picker` config section sets order, names and visibility. `browsers` adds or overrides apps.
 - Entries missing from the config file keep their defaults instead of becoming null.
+- The picker opens under the mouse pointer, shows its keys, and opens private windows with `Ctrl`.
+- The user tried the Windows build as default browser and it works.
 - CI runs on pull requests, and `v*` tags publish a GitHub release.
 
 ## Next
 
-1. Register on a real Windows machine and click links end to end.
-2. Merge PR #5 and tag the first release, after the user agrees.
+1. Merge PR #5 and tag the first release, after the user agrees.
+2. Source-app rules, if the user wants them: Windows first.
 3. macOS: handle the open-URL event. Until then the app cannot be the default browser there.
 
 ## Known gaps

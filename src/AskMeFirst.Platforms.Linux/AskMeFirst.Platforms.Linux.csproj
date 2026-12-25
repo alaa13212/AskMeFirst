@@ -6,6 +6,7 @@
     <AssemblyName>AskMeFirst.Platforms.Linux</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
     <SupportedOSPlatform>linux</SupportedOSPlatform>
   </PropertyGroup>
