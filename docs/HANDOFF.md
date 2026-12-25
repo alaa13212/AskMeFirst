@@ -1,4 +1,4 @@
-# Handoff, 2026-12-25
+# Handoff, 2026-12-26
 
 ## Where we are
 
@@ -17,18 +17,20 @@ Phases 0 to 7 work. The config window follows the mockup the user chose: Rules, 
 - `picker` config section sets order, names and visibility. `browsers` adds or overrides apps.
 - Entries missing from the config file keep their defaults instead of becoming null.
 - The picker opens under the mouse pointer, shows its keys, and opens private windows with `Ctrl`.
-- Rules can be limited to the app a link came from (`fromApp`, Windows only), in the picker, the rule editor and the config file.
+- Rules can be limited to the app a link came from (`fromApp`, Windows and macOS), in the picker, the rule editor and the config file.
 - The user tried the Windows build as default browser and it works.
+- macOS receives links through the open-URL event and reads the source app from it (`MacOsLinks`, `MacOsSourceApps`). Checked on a real Mac with a test app sending links, with the screen locked.
 - CI runs on pull requests, and `v*` tags publish a GitHub release.
 
 ## Next
 
-1. Merge PR #5 and tag the first release, after the user agrees.
+1. Tag the first release, after the user agrees.
 2. Source-app rules on Linux (X11 active window), if the user wants them.
-3. macOS: handle the open-URL event. Until then the app cannot be the default browser there.
+3. macOS: try the app as the default browser, and check that the picker takes keyboard focus.
 
 ## Known gaps
 
+- macOS: windows cannot open while the display is asleep; Avalonia fails to start its render timer (-6661).
 - Library `#pragma` suppressions do not silence trim errors in the AOT compiler. Fix the cause instead.
 - Saving from the window drops comments in the config file.
 - The app has no icon of its own.

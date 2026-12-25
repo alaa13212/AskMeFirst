@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AskMeFirst\AskMeFirst.csproj" />
     <ProjectReference Include="..\..\src\AskMeFirst.Core\AskMeFirst.Core.csproj" />
+    <ProjectReference Include="..\..\src\AskMeFirst.Platforms.MacOs\AskMeFirst.Platforms.MacOs.csproj" />
   </ItemGroup>
 
 </Project>

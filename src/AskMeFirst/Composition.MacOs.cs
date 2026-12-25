@@ -24,7 +24,7 @@ internal static partial class Composition
         services.AddSingleton<IConfigPathResolver, MacOsConfigPathResolver>();
         services.AddSingleton<IIconProvider, MacIconProvider>();
         services.AddSingleton<ICursorLocator, MacOsCursorLocator>();
-        services.AddSingleton<ISourceApps, NullSourceApps>();
+        services.AddSingleton<ISourceApps, MacOsSourceApps>();
         services.AddSingleton<INotifier, MacNotifier>();
         services.AddSingleton<IDefaultBrowserRegistrar, MacOsDefaultBrowserRegistrar>();
         services.AddSingleton<IOsSettingsOpener, MacOsSettingsOpener>();

@@ -561,3 +561,7 @@ Pre-grill fold-in from prototype session. See [`docs/phase-7-design.md`](./phase
 ## 104. Source-app rules: Windows only, optional
 
 **Rationale**: `fromApp` limits a rule to the app a link was clicked in. Windows usually shows which process started AskMeFirst; the active window fills in when that process has closed or is a Windows component. An unknown app never blocks a link, its rules are skipped. New app rules go ahead of rules for any app, because they are more specific. macOS needs the open-URL event first. Linux launchers often hide the caller, and Wayland has no common way to read the active window. Supersedes #9 and the URL-only part of #8.
+
+## 105. macOS: links and source apps come from the open-URL event
+
+**Rationale**: macOS sends links as Apple events that carry the sender's process id, so the source app is known without extra permissions. The first link is read before any window code starts, which keeps rule-matched links fast. macOS sends later links to the running copy, so that copy starts a new process for each one, and stays for one second after its last link because links sent to a closing app are lost. Bundle names identify apps because executables are often generic, such as `Electron`. `LSUIElement` keeps matched links from showing a Dock icon. Extends #104 to macOS.
