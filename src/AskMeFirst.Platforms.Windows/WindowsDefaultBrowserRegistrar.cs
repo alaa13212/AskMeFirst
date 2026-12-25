@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using AskMeFirst.Core.Abstractions;
 using Microsoft.Win32;
@@ -5,45 +6,38 @@ using Microsoft.Win32;
 namespace AskMeFirst.Platforms.Windows;
 
 [SupportedOSPlatform("windows")]
-public sealed class WindowsDefaultBrowserRegistrar : IDefaultBrowserRegistrar
+public sealed partial class WindowsDefaultBrowserRegistrar(RegistryKey root, string? executablePath = null) : IDefaultBrowserRegistrar
 {
-    private const string AppId = "AskMeFirst";
-    private const string BaseKey = @"Software\Clients\StartMenuInternet";
+    private const string AppName = "AskMeFirst";
+    private const string UrlProgId = "AskMeFirstURL";
+    private const string ClientKey = @"Software\Clients\StartMenuInternet\" + AppName;
+    private const string ProgIdKey = @"Software\Classes\" + UrlProgId;
+    private const string RegisteredAppsKey = @"Software\RegisteredApplications";
+    private const int AssociationsChanged = 0x08000000;
+
+    public WindowsDefaultBrowserRegistrar() : this(Registry.CurrentUser)
+    {
+    }
 
     public Task<RegistrationResult> RegisterAsync(CancellationToken ct = default)
     {
         try
         {
-            string exePath = Environment.ProcessPath
+            string exePath = executablePath
+                ?? Environment.ProcessPath
                 ?? throw new InvalidOperationException("Cannot determine running executable path.");
+            string icon = $"{exePath},0";
 
-            using RegistryKey askme = Registry.CurrentUser.CreateSubKey($@"{BaseKey}\{AppId}");
-            askme.SetValue("", AppId);
+            WriteProgId(exePath, icon);
+            WriteClient(exePath, icon);
 
-            using RegistryKey icon = askme.CreateSubKey("DefaultIcon");
-            icon.SetValue("", $"{exePath},0");
+            using RegistryKey apps = root.CreateSubKey(RegisteredAppsKey);
+            apps.SetValue(AppName, $@"{ClientKey}\Capabilities");
 
-            using RegistryKey shellOpenCmd = askme.CreateSubKey(@"shell\open\command");
-            shellOpenCmd.SetValue("", $"\"{exePath}\" \"%1\"");
-
-            using RegistryKey caps = askme.CreateSubKey("Capabilities");
-            caps.SetValue("ApplicationName", "AskMeFirst");
-            caps.SetValue("ApplicationIcon", $"{exePath},0");
-
-            using RegistryKey startMenu = caps.CreateSubKey("StartMenu");
-            startMenu.SetValue("", "AskMeFirst");
-
-            using RegistryKey urlAssoc = caps.CreateSubKey("URLAssociations");
-            urlAssoc.SetValue("http", AppId);
-            urlAssoc.SetValue("https", AppId);
-
-            using RegistryKey? clients = Registry.CurrentUser.OpenSubKey(BaseKey, writable: true);
-            clients?.SetValue("", AppId);
-
+            NotifyShell();
             return Task.FromResult(new RegistrationResult(
                 Success: true,
-                Message: "Registered as default browser candidate. " +
-                         "Open Settings → Apps → Default apps → Web browser → AskMeFirst to finish setup."));
+                Message: "Registered. To finish, open Settings > Apps > Default apps > AskMeFirst and choose Set default."));
         }
         catch (Exception ex)
         {
@@ -57,13 +51,13 @@ public sealed class WindowsDefaultBrowserRegistrar : IDefaultBrowserRegistrar
     {
         try
         {
-            Registry.CurrentUser.DeleteSubKeyTree($@"{BaseKey}\{AppId}", throwOnMissingSubKey: false);
+            root.DeleteSubKeyTree(ClientKey, throwOnMissingSubKey: false);
+            root.DeleteSubKeyTree(ProgIdKey, throwOnMissingSubKey: false);
 
-            using RegistryKey? clients = Registry.CurrentUser.OpenSubKey(BaseKey, writable: true);
-            if (clients?.GetValue("") as string == AppId)
-            {
-                clients.SetValue("", "");
-            }
+            using RegistryKey? apps = root.OpenSubKey(RegisteredAppsKey, writable: true);
+            apps?.DeleteValue(AppName, throwOnMissingValue: false);
+
+            NotifyShell();
             return Task.FromResult(new RegistrationResult(
                 Success: true,
                 Message: "Unregistered."));
@@ -75,4 +69,46 @@ public sealed class WindowsDefaultBrowserRegistrar : IDefaultBrowserRegistrar
                 Message: $"Unregister failed: {ex.Message}"));
         }
     }
+
+    private void WriteProgId(string exePath, string icon)
+    {
+        using RegistryKey progId = root.CreateSubKey(ProgIdKey);
+        progId.SetValue("", "AskMeFirst URL");
+        progId.SetValue("URL Protocol", "");
+
+        using RegistryKey iconKey = progId.CreateSubKey("DefaultIcon");
+        iconKey.SetValue("", icon);
+
+        using RegistryKey command = progId.CreateSubKey(@"shell\open\command");
+        command.SetValue("", $"\"{exePath}\" \"%1\"");
+    }
+
+    private void WriteClient(string exePath, string icon)
+    {
+        using RegistryKey client = root.CreateSubKey(ClientKey);
+        client.SetValue("", AppName);
+
+        using RegistryKey iconKey = client.CreateSubKey("DefaultIcon");
+        iconKey.SetValue("", icon);
+
+        using RegistryKey command = client.CreateSubKey(@"shell\open\command");
+        command.SetValue("", $"\"{exePath}\"");
+
+        using RegistryKey capabilities = client.CreateSubKey("Capabilities");
+        capabilities.SetValue("ApplicationName", AppName);
+        capabilities.SetValue("ApplicationDescription", "Opens each link in the right browser.");
+        capabilities.SetValue("ApplicationIcon", icon);
+
+        using RegistryKey startMenu = capabilities.CreateSubKey("StartMenu");
+        startMenu.SetValue("StartMenuInternet", AppName);
+
+        using RegistryKey urls = capabilities.CreateSubKey("URLAssociations");
+        urls.SetValue("http", UrlProgId);
+        urls.SetValue("https", UrlProgId);
+    }
+
+    private static void NotifyShell() => SHChangeNotify(AssociationsChanged, 0, 0, 0);
+
+    [LibraryImport("shell32.dll")]
+    private static partial void SHChangeNotify(int eventId, uint flags, nint item1, nint item2);
 }

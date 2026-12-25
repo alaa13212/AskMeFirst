@@ -7,6 +7,9 @@ internal static class Program
 {
     private static async Task<int> Main()
     {
+#if WINDOWS
+        Platforms.Windows.WindowsConsole.CloseIfUnshared();
+#endif
         string[] cli = Environment.GetCommandLineArgs();
         string[] userArgs = cli.Length > 1 ? cli[1..] : [];
 

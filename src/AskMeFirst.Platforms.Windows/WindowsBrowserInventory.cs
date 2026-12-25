@@ -9,7 +9,9 @@ namespace AskMeFirst.Platforms.Windows;
 
 public sealed partial class WindowsBrowserInventory : IBrowserInventory
 {
-    private const string StartMenuInternetKey = @"SOFTWARE\WOW6432Node\Clients\StartMenuInternet";
+    private const string MachineKey = @"SOFTWARE\WOW6432Node\Clients\StartMenuInternet";
+    private const string UserKey = @"SOFTWARE\Clients\StartMenuInternet";
+    private const string OwnClientName = "AskMeFirst";
 
     private static readonly Dictionary<string, string> IdOverrides =
         new(StringComparer.OrdinalIgnoreCase)
@@ -46,20 +48,8 @@ public sealed partial class WindowsBrowserInventory : IBrowserInventory
             return browsers;
         }
 
-        using RegistryKey? rootKey = Registry.LocalMachine.OpenSubKey(StartMenuInternetKey);
-        if (rootKey is null)
-        {
-            return browsers;
-        }
-
-        foreach (string browserName in rootKey.GetSubKeyNames())
-        {
-            Browser? browser = ReadBrowser(browserName);
-            if (browser is not null && !SelfExecutable.IsSelf(browser.ExecutablePath))
-            {
-                browsers.Add(browser);
-            }
-        }
+        AddFrom(Registry.LocalMachine, MachineKey, browsers);
+        AddFrom(Registry.CurrentUser, UserKey, browsers);
         return browsers;
     }
 
@@ -69,15 +59,39 @@ public sealed partial class WindowsBrowserInventory : IBrowserInventory
             string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static Browser? ReadBrowser(string registryName)
+    private static void AddFrom(RegistryKey hive, string clientsKey, List<Browser> browsers)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        using RegistryKey? clients = hive.OpenSubKey(clientsKey);
+        foreach (string name in clients?.GetSubKeyNames() ?? [])
+        {
+            if (string.Equals(name, OwnClientName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            Browser? browser = ReadBrowser(hive, clientsKey, name);
+            if (browser is not null
+                && !SelfExecutable.IsSelf(browser.ExecutablePath)
+                && !browsers.Any(b => string.Equals(b.Id, browser.Id, StringComparison.OrdinalIgnoreCase)))
+            {
+                browsers.Add(browser);
+            }
+        }
+    }
+
+    private static Browser? ReadBrowser(RegistryKey hive, string clientsKey, string registryName)
     {
         if (!OperatingSystem.IsWindows())
         {
             return null;
         }
 
-        using RegistryKey? browserKey = Registry.LocalMachine.OpenSubKey(
-            $@"{StartMenuInternetKey}\{registryName}\shell\open\command");
+        using RegistryKey? browserKey = hive.OpenSubKey(
+            $@"{clientsKey}\{registryName}\shell\open\command");
 
         object? commandValue = browserKey?.GetValue(null);
         if (commandValue is not string rawCommand || string.IsNullOrWhiteSpace(rawCommand))
