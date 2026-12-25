@@ -388,7 +388,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_WithAllItems()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         PickerRequest request = MakeRequest(
@@ -424,7 +424,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_WithProfilesPerBrowser()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-profiles.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-profiles.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         Browser chrome = MakeBrowser("chrome", "Chrome");
@@ -468,7 +468,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_FocusedButtonVisible()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-focus.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-focus.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         Browser chrome = MakeBrowser("chrome", "Chrome");
@@ -822,7 +822,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_FocusedRadioHighlightVisible()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-radio-focus.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-radio-focus.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         PickerRequest request = MakeRequest("https://example.com");
@@ -864,7 +864,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_WithRealBrowserIcons()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-icons.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-icons.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         string chromeRoot = Path.Combine(
