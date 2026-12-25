@@ -12,6 +12,12 @@ internal static class Program
 #endif
         string[] cli = Environment.GetCommandLineArgs();
         string[] userArgs = cli.Length > 1 ? cli[1..] : [ConfigCommand.CommandName];
+#if OSX
+        if (Platforms.MacOs.MacOsLinks.Listen(canWait: cli.Length == 1) is { } link)
+        {
+            userArgs = [link];
+        }
+#endif
 
         try
         {
@@ -38,6 +44,12 @@ internal static class Program
             Console.Error.WriteLine($"fatal: {ex.Message}");
             return 99;
         }
+#if OSX
+        finally
+        {
+            Platforms.MacOs.MacOsLinks.OpenWaiting();
+        }
+#endif
     }
 
     private static CommandRegistry BuildRegistry()

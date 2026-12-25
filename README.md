@@ -36,7 +36,7 @@ Changes are saved right away. Saving rewrites the config file, so comments in it
 |---|---|
 | Windows | Supported |
 | Linux | Built and tested in CI; not yet checked on a desktop |
-| macOS | Command line only for now. macOS hands links to apps through an event the app does not handle yet, so it cannot act as the default browser. |
+| macOS | Receives links from other apps. Not yet tried as the default browser. |
 
 ## Commands
 

@@ -90,9 +90,9 @@ All predicates are optional. Omitted = match anything.
 | `UrlMatchesAll: [globs]` | URL host+path matches every glob | `["https://*", "*.amazon.com/*"]` |
 | `UrlRegex: "..."` | URL matches a regex | `"^https://github\\.com/[^/]+/[^/]+/issues/\\d+"` |
 | `SchemeIn: [list]` | URL scheme is in the list | `["https"]` |
-| `fromApp: "..."` | the link was clicked in this app (Windows only) | `"slack"` |
+| `fromApp: "..."` | the link was clicked in this app (Windows and macOS) | `"slack"` |
 
-`fromApp` is the program's file name, ignoring case and `.exe`. AskMeFirst takes the app that started it, or the active window's app when that app has closed or a Windows component started it. When the app is unknown, and always on macOS and Linux, rules with `fromApp` are skipped.
+`fromApp` is the program's file name on Windows and the app bundle's name on macOS, ignoring case, `.exe` and `.app`. On Windows, AskMeFirst takes the app that started it, or the active window's app when that app has closed or a Windows component started it. On macOS it takes the app that sent the link, or the active app when the sender has closed or is not an app. The same app can have different names: VS Code is `Code` on Windows and `Visual Studio Code` on macOS. When the app is unknown, and always on Linux, rules with `fromApp` are skipped.
 
 **Globs** use `*` for one segment and `**` across dots or path separators. A leading `*.` matches the site itself and any subdomain. Patterns match against the URL's host + path.
 

@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using AskMeFirst.Core.Config;
 using AskMeFirst.Core.Models;
 using AskMeFirst.Core.Routing;
+using AskMeFirst.Platforms.MacOs;
 using AskMeFirst.Platforms.Windows;
 using Xunit;
 
@@ -12,6 +13,7 @@ public class SourceAppTests
     [Theory]
     [InlineData("slack", "Slack", true)]
     [InlineData("Slack.exe", "slack", true)]
+    [InlineData("slack.app", "Slack", true)]
     [InlineData("slack", "teams", false)]
     [InlineData("slack", null, false)]
     [InlineData(null, null, true)]
@@ -60,6 +62,52 @@ public class SourceAppTests
         {
             Assert.Equal(expected, WindowsSourceApps.Choose(ancestors.Split('|', StringSplitOptions.RemoveEmptyEntries), active));
         }
+    }
+
+    [Theory]
+    [InlineData("/Applications/Slack.app/Contents/MacOS/Slack", "/Applications/Other.app", "/Applications/Slack.app")]
+    [InlineData(
+        "/Applications/Slack.app/Contents/Frameworks/Slack Helper.app/Contents/MacOS/Slack Helper", null, "/Applications/Slack.app")]
+    [InlineData(
+        "/usr/bin/open|/bin/zsh|/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal",
+        "/Applications/Other.app",
+        "/System/Applications/Utilities/Terminal.app")]
+    [InlineData(
+        "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent",
+        "/Applications/Mail.app",
+        "/Applications/Mail.app")]
+    [InlineData("", "/Applications/Mail.app", "/Applications/Mail.app")]
+    [InlineData("", "/System/Library/CoreServices/loginwindow.app", null)]
+    [InlineData("", "/Applications/AskMeFirst.app", null)]
+    [InlineData("/Applications/AskMeFirst.app/Contents/MacOS/askmefirst", "/Applications/Mail.app", null)]
+    [InlineData("", null, null)]
+    public void MacOs_ChoosesTheSenderThenTheActiveApp(string senders, string? active, string? expected)
+    {
+        Assert.Equal(expected, MacOsSourceApps.Choose(
+            senders.Split('|', StringSplitOptions.RemoveEmptyEntries), () => active, "/Applications/AskMeFirst.app"));
+    }
+
+    [Fact]
+    public void MacOs_ListsOpenAppsByName()
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            IReadOnlyList<SourceApp> apps = new MacOsSourceApps().Running();
+
+            Assert.Contains(apps, a => a.Name == "Finder");
+            Assert.All(apps, a => Assert.False(a.DisplayName.Length == 0 || a.DisplayName.EndsWith(".app", StringComparison.Ordinal)));
+        }
+    }
+
+    [Theory]
+    [InlineData("/Applications/Visual Studio Code.app", "Visual Studio Code")]
+    [InlineData("/Applications/My.apps/Tool.app/Contents/MacOS/tool", "Tool")]
+    [InlineData("/usr/bin/open", null)]
+    public void MacOs_NamesTheAppAfterItsBundle(string path, string? expected)
+    {
+        string? bundle = MacOsAppBundle.Around(path);
+
+        Assert.Equal(expected, bundle is null ? null : MacOsAppBundle.NameOf(bundle));
     }
 
     private static AppConfig Add(AppConfig config, RuleWhen when) =>
