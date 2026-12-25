@@ -104,7 +104,7 @@ public sealed partial class RulesPageViewModel(ConfigWindowViewModel window) : O
     public void Edit(RuleRowViewModel row) => window.EditRule(row.Rule);
 
     public void Delete(RuleRowViewModel row) =>
-        window.Apply(c => ConfigEdits.RemoveRule(c, row.Rule), $"Deleted the rule for {row.Pattern}.");
+        window.Apply(c => ConfigEdits.RemoveRule(c, row.Rule), $"Deleted the rule for {window.LabelOf(RulePattern.From(row.Rule.When))}.");
 
     public void Shift(RuleRowViewModel row, int by)
     {
@@ -241,9 +241,7 @@ public sealed partial class RulesPageViewModel(ConfigWindowViewModel window) : O
     {
         Uri? url = ParseLink(LinkText);
         IsNotALink = url is null && !string.IsNullOrWhiteSpace(LinkText);
-        LinkPreview? preview = url is null
-            ? null
-            : LinkPreview.Run(url, window.Config, window.Catalog.Inventory, window.Services.Profiles, window.Services.Logger);
+        LinkPreview? preview = url is null ? null : Preview(url);
 
         Test = preview is null ? null : Describe(url!, preview);
         foreach (RuleRowViewModel row in Rows)
@@ -258,16 +256,38 @@ public sealed partial class RulesPageViewModel(ConfigWindowViewModel window) : O
     private LinkTestResult Describe(Uri url, LinkPreview preview)
     {
         IReadOnlyList<LinkSegment> link = LinkSegment.Split(url, preview.FinalUrl, window.Config);
-        if (preview.Browser is not null)
+        string? fromApps = DescribeApps(url, preview);
+        if (DestinationOf(preview) is { } destination)
         {
-            Destination destination = window.Catalog.Find(preview.Browser.Id, preview.Browser.Profile?.DirectoryName);
-            return new LinkTestResult(url, "Opens in " + destination.Title, destination, link);
+            return new LinkTestResult(url, "Opens in " + destination.Title, destination, link, fromApps);
         }
         string headline = preview.Rule is null
             ? "Asks you where to open it"
             : $"Asks you, because {preview.Rule.Then.Browser} is not installed";
-        return new LinkTestResult(url, headline, Destination.AskMe, link);
+        return new LinkTestResult(url, headline, Destination.AskMe, link, fromApps);
     }
+
+    /// <summary>Describes the apps this link opens elsewhere from, one per line.</summary>
+    private string? DescribeApps(Uri url, LinkPreview anyApp)
+    {
+        IEnumerable<string> lines =
+            from app in window.Config.Rules.Select(r => RulePattern.From(r.When).FromApp).OfType<string>()
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+            let preview = Preview(url, app)
+            where preview.Rule is not null && !ReferenceEquals(preview.Rule, anyApp.Rule)
+            select DestinationOf(preview) is { } destination
+                ? $"From {window.TitleOf(app)} it opens in {destination.Title}"
+                : $"From {window.TitleOf(app)} it asks you";
+        string text = string.Join(Environment.NewLine, lines);
+        return text.Length == 0 ? null : text;
+    }
+
+    private LinkPreview Preview(Uri url, string? fromApp = null) => LinkPreview.Run(
+        url, window.Config, window.Catalog.Inventory, window.Services.Profiles, window.Services.Logger, fromApp);
+
+    private Destination? DestinationOf(LinkPreview preview) => preview.Browser is null
+        ? null
+        : window.Catalog.Find(preview.Browser.Id, preview.Browser.Profile?.DirectoryName);
 
     private static Uri? ParseLink(string text)
     {

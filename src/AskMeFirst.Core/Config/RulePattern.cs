@@ -3,12 +3,24 @@ using AskMeFirst.Core.Routing;
 namespace AskMeFirst.Core.Config;
 
 /// <summary>User-facing form of a rule's conditions.</summary>
-public sealed record RulePattern(RulePatternKind Kind, string Text, bool IncludeSubdomains = false)
+public sealed record RulePattern(RulePatternKind Kind, string Text, bool IncludeSubdomains = false, string? FromApp = null)
 {
     private const string SubdomainPrefix = "*.";
     private const string AnySubpath = "/**";
 
-    public static RulePattern From(RuleWhen when)
+    /// <summary>What the pattern catches, in words.</summary>
+    public string Label => (Kind, FromApp) switch
+    {
+        (RulePatternKind.Everything, null) => "every link",
+        (RulePatternKind.Everything, _) => $"Any link from {FromApp}",
+        (_, null) => Text,
+        _ => $"{Text} from {FromApp}",
+    };
+
+    public static RulePattern From(RuleWhen when) =>
+        FromLink(when) with { FromApp = string.IsNullOrWhiteSpace(when.FromApp) ? null : when.FromApp };
+
+    private static RulePattern FromLink(RuleWhen when)
     {
         IReadOnlyList<string> any = when.UrlMatchesAny ?? [];
         bool hasRegex = !string.IsNullOrEmpty(when.UrlRegex);
@@ -45,6 +57,12 @@ public sealed record RulePattern(RulePatternKind Kind, string Text, bool Include
     public static string? TryParse(RulePatternKind kind, string text, bool includeSubdomains, out RulePattern? pattern)
     {
         pattern = null;
+        if (kind == RulePatternKind.Everything)
+        {
+            pattern = new RulePattern(kind, "");
+            return null;
+        }
+
         string trimmed = text.Trim();
         if (kind == RulePatternKind.Regex)
         {
@@ -89,7 +107,9 @@ public sealed record RulePattern(RulePatternKind Kind, string Text, bool Include
     public static string SiteOf(string host) =>
         host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host["www.".Length..] : host;
 
-    public RuleWhen ToWhen() => Kind switch
+    public RuleWhen ToWhen() => LinkConditions() with { FromApp = FromApp };
+
+    private RuleWhen LinkConditions() => Kind switch
     {
         RulePatternKind.Site => new RuleWhen { UrlMatchesAny = [IncludeSubdomains ? SubdomainPrefix + Text : Text] },
         RulePatternKind.PartOfSite => new RuleWhen { UrlMatchesAny = [Text, Text + AnySubpath] },

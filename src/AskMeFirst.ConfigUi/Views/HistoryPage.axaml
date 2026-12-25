@@ -33,7 +33,7 @@
                                 <Grid ColumnDefinitions="*,150,92">
                                     <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Link}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Link}" />
-                                        <TextBlock Classes="dim small" Text="{Binding Time}" />
+                                        <TextBlock Classes="dim small" Text="{Binding Origin}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                     <ContentControl Grid.Column="1" Content="{Binding Destination}" VerticalAlignment="Center"
                                                     ContentTemplate="{StaticResource DestinationTemplate}" />

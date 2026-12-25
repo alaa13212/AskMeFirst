@@ -94,7 +94,8 @@ internal static partial class Composition
             sp.GetRequiredService<IUrlLauncher>(),
             sp.GetRequiredService<ILogger>(),
             sp.GetRequiredService<INotifier>(),
-            sp.GetRequiredService<TimeProvider>()));
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ISourceApps>()));
 
         foreach (ICommand cmd in registry.All())
         {

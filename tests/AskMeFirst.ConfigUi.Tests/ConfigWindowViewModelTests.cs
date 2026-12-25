@@ -149,6 +149,45 @@ public sealed class ConfigWindowViewModelTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Editor_LimitsARuleToAnApp()
+    {
+        _system.AddPicks("https://example.com/a", "chrome", "Profile 1", count: 2, fromApp: "slack");
+        ConfigWindowViewModel window = _system.Open();
+        window.Rules.AddRuleCommand.Execute(null);
+        RuleEditorViewModel editor = window.Editor!;
+
+        editor.IsAnySite = true;
+        editor.SaveCommand.Execute(null);
+        Assert.StartsWith("Choose an app.", editor.Error, StringComparison.Ordinal);
+        editor.App = Assert.Single(editor.Apps, a => a.Title == "Slack");
+        Assert.StartsWith("Catches 2 of your recent links", editor.Caught, StringComparison.Ordinal);
+        editor.Destination = window.Catalog.Find("chrome", "Profile 1");
+        editor.SaveCommand.Execute(null);
+
+        Assert.Equal("slack", _system.Saved.Rules[0].When.FromApp);
+        Assert.Equal("Any link from Slack", window.Rules.Rows[0].Pattern);
+        Assert.Equal(Destination.AskMe, window.Rules.CatchAll);
+        window.Rules.LinkText = "https://github.com/dotnet";
+        Assert.Equal("Opens in Work", window.Rules.Test!.Headline);
+        Assert.Equal("From Slack it opens in Client", window.Rules.Test.FromApps);
+        Assert.EndsWith("from Slack", window.History.Rows[0].Origin, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void Editor_AddsAnAppToAnExistingRule()
+    {
+        ConfigWindowViewModel window = _system.Open();
+        window.Rules.Rows[2].EditCommand.Execute(null);
+
+        window.Editor!.App = window.Editor.Apps[^1];
+        window.Editor.SaveCommand.Execute(null);
+
+        Assert.Equal("Code", _system.Saved.Rules[2].When.FromApp);
+        Assert.Equal("youtube.com", window.Rules.Rows[2].Pattern);
+        Assert.Equal("Only this exact site, only from Visual Studio Code", window.Rules.Rows[2].Description);
+    }
+
+    [AvaloniaFact]
     public void Editor_SavingWithoutChanges_KeepsTheRule()
     {
         ConfigWindowViewModel window = _system.Open();

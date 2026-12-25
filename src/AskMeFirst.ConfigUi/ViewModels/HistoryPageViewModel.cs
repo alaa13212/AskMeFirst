@@ -39,7 +39,7 @@ public sealed partial class HistoryPageViewModel(ConfigWindowViewModel window) :
             .Select(p => new HistoryRowViewModel(
                 this,
                 p.Url,
-                Describe(TimeZoneInfo.ConvertTime(p.Timestamp, window.Services.Time.LocalTimeZone), now),
+                DescribeOrigin(p, now),
                 window.Catalog.Find(p.BrowserId, p.ProfileId),
                 HasRule(p, evaluator)))];
         HasHistory = window.Picks.Count > 0;
@@ -70,8 +70,14 @@ public sealed partial class HistoryPageViewModel(ConfigWindowViewModel window) :
     private bool HasRule(RecentPickEntry pick, PredicateEvaluator evaluator)
     {
         Rule? rule = RuleEngine.FindMatch(
-            window.Config.Rules, RoutingContext.Create(pick.Url, pick.Timestamp), evaluator);
+            window.Config.Rules, RoutingContext.Create(pick.Url, pick.Timestamp, fromApp: pick.FromApp), evaluator);
         return rule is not null && !ConfigEdits.IsCatchAll(rule);
+    }
+
+    private string DescribeOrigin(RecentPickEntry pick, DateTimeOffset now)
+    {
+        string time = Describe(TimeZoneInfo.ConvertTime(pick.Timestamp, window.Services.Time.LocalTimeZone), now);
+        return pick.FromApp is null ? time : $"{time}, from {window.TitleOf(pick.FromApp)}";
     }
 
     private static string Describe(DateTimeOffset time, DateTimeOffset now)

@@ -16,12 +16,13 @@ public sealed record RuleSuggestion(string Site, string BrowserId, string? Profi
             .Where(g => g.Count() >= MinimumPicks)
             .Where(g => g.Select(p => (p.BrowserId, p.ProfileId)).Distinct().Count() == 1)
             .Where(g => !config.DismissedSuggestions.Contains(g.Key, StringComparer.OrdinalIgnoreCase))
-            .Where(g => !g.Any(p => HasRule(p.Url, config, evaluator)))
+            .Where(g => !g.Any(p => HasRule(p, config, evaluator)))
             .OrderByDescending(g => g.Count())
             .Select(g => new RuleSuggestion(g.Key, g.First().BrowserId, g.First().ProfileId, g.Count()))
             .FirstOrDefault();
     }
 
-    private static bool HasRule(Uri url, AppConfig config, PredicateEvaluator evaluator) =>
-        RuleEngine.FindMatch(config.Rules, RoutingContext.Create(url, DateTimeOffset.UtcNow), evaluator) is not null;
+    private static bool HasRule(RecentPickEntry pick, AppConfig config, PredicateEvaluator evaluator) =>
+        RuleEngine.FindMatch(
+            config.Rules, RoutingContext.Create(pick.Url, DateTimeOffset.UtcNow, fromApp: pick.FromApp), evaluator) is not null;
 }

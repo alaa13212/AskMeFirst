@@ -17,13 +17,14 @@ Phases 0 to 7 work. The config window follows the mockup the user chose: Rules, 
 - `picker` config section sets order, names and visibility. `browsers` adds or overrides apps.
 - Entries missing from the config file keep their defaults instead of becoming null.
 - The picker opens under the mouse pointer, shows its keys, and opens private windows with `Ctrl`.
+- Rules can be limited to the app a link came from (`fromApp`, Windows only), in the picker, the rule editor and the config file.
 - The user tried the Windows build as default browser and it works.
 - CI runs on pull requests, and `v*` tags publish a GitHub release.
 
 ## Next
 
 1. Merge PR #5 and tag the first release, after the user agrees.
-2. Source-app rules, if the user wants them: Windows first.
+2. Source-app rules on Linux (X11 active window), if the user wants them.
 3. macOS: handle the open-URL event. Until then the app cannot be the default browser there.
 
 ## Known gaps

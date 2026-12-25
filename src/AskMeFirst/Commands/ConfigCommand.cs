@@ -27,6 +27,7 @@ public sealed class ConfigCommand : ICommand
             ctx.Resolve<IOsSettingsOpener>(),
             new SystemOpener(),
             ctx.Resolve<ILogger>(),
+            ctx.Resolve<ISourceApps>(),
             ctx.Resolve<TimeProvider>()));
         return Task.FromResult(0);
     }

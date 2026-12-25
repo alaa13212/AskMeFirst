@@ -28,7 +28,7 @@ public sealed class PickCommand : ICommand
 
         ILogger logger = ctx.Resolve<ILogger>();
         IPickerLauncher pickerLauncher = ctx.Resolve<IPickerLauncher>();
-        PickerRequest request = ctx.Resolve<PickerRequestBuilder>().Build(url);
+        PickerRequest request = ctx.Resolve<PickerRequestBuilder>().Build(url, ctx.Resolve<ISourceApps>().FindOpener());
 
         logger.LogInfo($"Opening picker for {url}");
         PickerResult result = pickerLauncher.Show(request);

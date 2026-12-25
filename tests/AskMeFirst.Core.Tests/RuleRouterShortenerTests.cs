@@ -130,7 +130,8 @@ public class RuleRouterShortenerTests
             launcher,
             logger,
             new NullNotifier(),
-            new FixedTimeProvider(Monday10amUtc));
+            new FixedTimeProvider(Monday10amUtc),
+            new NullSourceApps());
     }
 
     private sealed class RecordingPickerLauncher : IPickerLauncher

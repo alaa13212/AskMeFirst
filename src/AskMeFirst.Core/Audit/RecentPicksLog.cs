@@ -5,7 +5,8 @@ public sealed record RecentPickEntry(
     Uri Url,
     string BrowserId,
     string? ProfileId,
-    bool RuleWritten);
+    bool RuleWritten,
+    string? FromApp = null);
 
 public interface IRecentPicksLog
 {

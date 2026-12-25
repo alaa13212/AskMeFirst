@@ -12,7 +12,7 @@ namespace AskMeFirst.ConfigUi.Tests;
 /// <summary>An in-memory computer with two browsers, and a config file in a temporary folder.</summary>
 internal sealed class FakeSystem :
     IBrowserInventory, IBrowserProfileDetector, IIconProvider, IRecentPicksLog, IDefaultBrowserRegistrar,
-    IOsSettingsOpener, ISystemOpener, ILogger, IDisposable
+    IOsSettingsOpener, ISystemOpener, ISourceApps, ILogger, IDisposable
 {
     public static readonly DateTimeOffset Now = new(2026, 3, 11, 15, 0, 0, TimeSpan.Zero);
 
@@ -38,18 +38,20 @@ internal sealed class FakeSystem :
 
     public DefaultBrowserStatus Status { get; set; } = new(IsDefault: true);
 
+    public List<SourceApp> Apps { get; } = [new("slack", "Slack"), new("Code", "Visual Studio Code")];
+
     public List<string> Opened { get; } = [];
 
     public AppConfig Saved => ConfigLoader.LoadFromFile(ConfigPath);
 
     public ConfigWindowViewModel Open() => new(new ConfigUiServices(
-        new ConfigStore(ConfigPath), this, this, this, this, this, this, this, this, new FixedTime()));
+        new ConfigStore(ConfigPath), this, this, this, this, this, this, this, this, this, new FixedTime()));
 
-    public void AddPicks(string url, string browser, string? profile, int count = 1)
+    public void AddPicks(string url, string browser, string? profile, int count = 1, string? fromApp = null)
     {
         for (int i = 0; i < count; i++)
         {
-            Picks.Insert(0, new RecentPickEntry(Now.AddHours(-Picks.Count), new Uri(url), browser, profile, RuleWritten: false));
+            Picks.Insert(0, new RecentPickEntry(Now.AddHours(-Picks.Count), new Uri(url), browser, profile, RuleWritten: false, fromApp));
         }
     }
 
@@ -116,6 +118,12 @@ internal sealed class FakeSystem :
         Opened.Add(path);
         return true;
     }
+
+    bool ISourceApps.IsSupported => true;
+
+    SourceApp? ISourceApps.FindOpener() => null;
+
+    IReadOnlyList<SourceApp> ISourceApps.Running() => Apps;
 
     void ILogger.LogInfo(string message)
     {

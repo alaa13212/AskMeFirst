@@ -146,7 +146,8 @@ public sealed class BenchCommand : ICommand
             new BenchLauncher(),
             logger,
             new NullNotifier(),
-            TimeProvider.System);
+            TimeProvider.System,
+            new NullSourceApps());
     }
 
     private sealed class BenchInventory : IBrowserInventory

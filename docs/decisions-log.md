@@ -557,3 +557,7 @@ Pre-grill fold-in from prototype session. See [`docs/phase-7-design.md`](./phase
 ## 103. Ctrl opens a private window
 
 **Rationale**: Ctrl with a number, `Enter` or a click. A remembered private pick writes a private rule. Private picks are left out of the history. A browser with no known private option ignores Ctrl picks instead of opening a normal window.
+
+## 104. Source-app rules: Windows only, optional
+
+**Rationale**: `fromApp` limits a rule to the app a link was clicked in. Windows usually shows which process started AskMeFirst; the active window fills in when that process has closed or is a Windows component. An unknown app never blocks a link, its rules are skipped. New app rules go ahead of rules for any app, because they are more specific. macOS needs the open-URL event first. Linux launchers often hide the caller, and Wayland has no common way to read the active window. Supersedes #9 and the URL-only part of #8.

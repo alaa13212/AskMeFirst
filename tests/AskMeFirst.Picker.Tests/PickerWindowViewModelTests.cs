@@ -217,6 +217,27 @@ public class PickerWindowViewModelTests
     }
 
     [Fact]
+    public void KnownApp_CanBeRemembered()
+    {
+        RecordingConfigWriter writer = new();
+        RecordingPicksLog history = new();
+        PickerRequest request = MakeRequest("https://example.com", browsers: [MakeBrowser("chrome", "Chrome", "/chrome")]);
+        PickerWindowViewModel vm = new(
+            request with { FromApp = new SourceApp("slack", "Slack") }, new TestLogger(), writer, recentPicks: history);
+        RememberOptionViewModel option = vm.RememberOptions[^1];
+        Assert.Equal("Always from Slack", option.Label);
+        vm.RememberOptions[0].IsSelected = false;
+        option.IsSelected = true;
+
+        vm.CommitCommand.Execute(null);
+
+        Rule rule = Assert.Single(writer.Rules);
+        Assert.Equal(new RuleWhen { FromApp = "slack" }, rule.When);
+        Assert.Equal("Links from Slack", rule.Name);
+        Assert.Equal("slack", Assert.Single(history.Entries).FromApp);
+    }
+
+    [Fact]
     public void CommitPrivate_RemembersPrivate_AndKeepsTheLinkOutOfHistory()
     {
         RecordingConfigWriter writer = new();

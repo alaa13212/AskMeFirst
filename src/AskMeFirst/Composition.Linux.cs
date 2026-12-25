@@ -25,6 +25,7 @@ internal static partial class Composition
         services.AddSingleton<IConfigPathResolver, LinuxConfigPathResolver>();
         services.AddSingleton<IIconProvider, LinuxIconProvider>();
         services.AddSingleton<ICursorLocator, LinuxCursorLocator>();
+        services.AddSingleton<ISourceApps, NullSourceApps>();
         services.AddSingleton<INotifier, LinuxNotifier>();
         services.AddSingleton<IDefaultBrowserRegistrar, LinuxDefaultBrowserRegistrar>();
         services.AddSingleton<IOsSettingsOpener, NullOsSettingsOpener>();

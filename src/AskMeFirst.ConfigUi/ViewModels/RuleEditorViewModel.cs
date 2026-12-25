@@ -1,5 +1,6 @@
 using AskMeFirst.Core.Audit;
 using AskMeFirst.Core.Config;
+using AskMeFirst.Core.Models;
 using AskMeFirst.Core.Routing;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,6 +26,8 @@ public sealed partial class RuleEditorViewModel : ObservableObject
         Kind = shown.Kind;
         IncludeSubdomains = shown.IncludeSubdomains || shown.Kind != RulePatternKind.Site;
         Text = shown.Text;
+        Apps = ListApps(shown.FromApp);
+        App = Apps.First(a => a.Name == shown.FromApp);
 
         _originalDestination = rule is null ? null : catalog.ForRule(rule.Then);
         Destination? selected = _originalDestination ?? destination;
@@ -53,9 +56,15 @@ public sealed partial class RuleEditorViewModel : ObservableObject
 
     public IReadOnlyList<string> TrackingOptions { get; }
 
+    public IReadOnlyList<AppChoice> Apps { get; }
+
+    /// <summary>Whether rules can be limited to an app here.</summary>
+    public bool CanChooseApp => _window.Services.SourceApps.IsSupported || Apps.Count > 1;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(
-        nameof(IsSite), nameof(IsPartOfSite), nameof(IsRegex), nameof(IsCustom), nameof(IsEditable), nameof(Placeholder))]
+        nameof(IsSite), nameof(IsPartOfSite), nameof(IsRegex), nameof(IsAnySite), nameof(IsCustom), nameof(IsEditable),
+        nameof(HasText), nameof(Placeholder))]
     public partial RulePatternKind Kind { get; private set; }
 
     public bool IsSite
@@ -76,10 +85,19 @@ public sealed partial class RuleEditorViewModel : ObservableObject
         set => Choose(RulePatternKind.Regex, value);
     }
 
+    public bool IsAnySite
+    {
+        get => Kind == RulePatternKind.Everything;
+        set => Choose(RulePatternKind.Everything, value);
+    }
+
     /// <summary>Whether the conditions can only be changed in the config file.</summary>
     public bool IsCustom => Kind == RulePatternKind.Custom;
 
     public bool IsEditable => !IsCustom;
+
+    /// <summary>Whether the site is typed in.</summary>
+    public bool HasText => IsEditable && !IsAnySite;
 
     public string Placeholder => Kind switch
     {
@@ -93,6 +111,9 @@ public sealed partial class RuleEditorViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IncludeSubdomains { get; set; }
+
+    [ObservableProperty]
+    public partial AppChoice? App { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanBePrivate))]
@@ -132,14 +153,23 @@ public sealed partial class RuleEditorViewModel : ObservableObject
             {
                 return;
             }
+        }
+        pattern = pattern! with { FromApp = App?.Name };
+        if (pattern is { Kind: RulePatternKind.Everything, FromApp: null })
+        {
+            Error = "Choose an app. To open every link in one place, use “Everything else” in the list of rules.";
+            return;
+        }
+        if (!IsCustom)
+        {
             if (_window.Config.Rules.Any(r => RulePattern.From(r.When) == pattern && !IsOriginal(r)))
             {
-                Error = $"There is already a rule for {pattern.Text}.";
+                Error = $"There is already a rule for {_window.LabelOf(pattern)}.";
                 return;
             }
         }
 
-        Rule rule = Build(browserId, pattern!);
+        Rule rule = Build(browserId, pattern);
         ProfileSpec? profile = Destination == _originalDestination ? null : ProfileSpec.For(browserId, Destination.Profile);
         bool saved = _window.Apply(c => _original is null
             ? ConfigEdits.AddRule(c, rule, profile)
@@ -159,7 +189,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject
     private void Delete()
     {
         if (_original is not null
-            && _window.Apply(c => ConfigEdits.RemoveRule(c, _original), $"Deleted the rule for {RulePattern.From(_original.When).Text}."))
+            && _window.Apply(c => ConfigEdits.RemoveRule(c, _original), $"Deleted the rule for {_window.LabelOf(RulePattern.From(_original.When))}."))
         {
             _window.Editor = null;
         }
@@ -167,9 +197,26 @@ public sealed partial class RuleEditorViewModel : ObservableObject
 
     partial void OnTextChanged(string value) => CountCaught();
 
+    partial void OnAppChanged(AppChoice? value) => CountCaught();
+
     partial void OnKindChanged(RulePatternKind value) => CountCaught();
 
     partial void OnIncludeSubdomainsChanged(bool value) => CountCaught();
+
+    private List<AppChoice> ListApps(string? chosen)
+    {
+        IEnumerable<string> known = _window.RunningApps.Select(a => a.Name)
+            .Concat(_window.Picks.Select(p => p.FromApp).OfType<string>())
+            .Where(name => !SourceApp.SameName(name, chosen));
+        IEnumerable<string> names = chosen is null ? known : known.Prepend(chosen);
+        return
+        [
+            AppChoice.Any,
+            .. names.Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(name => new AppChoice(name, _window.TitleOf(name)))
+                .OrderBy(a => a.Title, StringComparer.CurrentCultureIgnoreCase),
+        ];
+    }
 
     private void Choose(RulePatternKind kind, bool isChosen)
     {
@@ -187,8 +234,10 @@ public sealed partial class RuleEditorViewModel : ObservableObject
         bool samePattern = _original is not null && RulePattern.From(_original.When) == pattern;
         return rule with
         {
-            Name = samePattern ? rule.Name : pattern.Text,
-            When = samePattern ? rule.When : pattern.ToWhen(),
+            Name = samePattern ? rule.Name : _window.LabelOf(pattern),
+            When = samePattern ? rule.When
+                : IsCustom ? rule.When with { FromApp = pattern.FromApp }
+                : pattern.ToWhen(),
             Origin = samePattern ? rule.Origin : RuleOrigin.User,
             Then = rule.Then with
             {
@@ -213,7 +262,8 @@ public sealed partial class RuleEditorViewModel : ObservableObject
         {
             when = pattern!.ToWhen();
         }
-        if (when is null || _window.Picks.Count == 0)
+        when = when is null ? null : when with { FromApp = App?.Name };
+        if (when is null || (IsAnySite && when.FromApp is null) || _window.Picks.Count == 0)
         {
             Caught = null;
             return;
@@ -221,7 +271,7 @@ public sealed partial class RuleEditorViewModel : ObservableObject
 
         PredicateEvaluator evaluator = new(RoutingDefaults.Matchers());
         List<RecentPickEntry> caught = [.. _window.Picks.Where(p =>
-            evaluator.Matches(when, RoutingContext.Create(p.Url, p.Timestamp)))];
+            evaluator.Matches(when, RoutingContext.Create(p.Url, p.Timestamp, fromApp: p.FromApp)))];
         Caught = caught.Count switch
         {
             0 => "Catches none of your recent links",

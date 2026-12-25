@@ -15,4 +15,5 @@ public sealed record ConfigUiServices(
     IOsSettingsOpener OsSettings,
     ISystemOpener Opener,
     ILogger Logger,
+    ISourceApps SourceApps,
     TimeProvider Time);

@@ -2,6 +2,7 @@ using AskMeFirst.ConfigUi.Controls;
 using AskMeFirst.ConfigUi.ViewModels;
 using AskMeFirst.ConfigUi.Views;
 using AskMeFirst.Core.Abstractions;
+using AskMeFirst.Core.Config;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -29,6 +30,8 @@ public sealed class ConfigWindowRenderTests : IDisposable
     [InlineData("test", false)]
     [InlineData("editor", false)]
     [InlineData("editor", true)]
+    [InlineData("app-editor", false)]
+    [InlineData("app-rule", false)]
     [InlineData("browsers", false)]
     [InlineData("history", false)]
     [InlineData("settings", false)]
@@ -56,6 +59,21 @@ public sealed class ConfigWindowRenderTests : IDisposable
                 break;
             case "editor":
                 viewModel.Rules.Rows[0].EditCommand.Execute(null);
+                break;
+            case "app-editor":
+                viewModel.Rules.AddRuleCommand.Execute(null);
+                viewModel.Editor!.IsAnySite = true;
+                viewModel.Editor.App = viewModel.Editor.Apps[^1];
+                break;
+            case "app-rule":
+                _system.AddPicks("https://github.com/client/app/pull/12", "chrome", "Profile 1", 1, "slack");
+                viewModel.Reload();
+                viewModel.Apply(c => ConfigEdits.AddRule(c, new Rule
+                {
+                    When = new RuleWhen { FromApp = "slack" },
+                    Then = new RuleThen { Browser = "chrome", ProfileId = "client" },
+                }));
+                viewModel.Rules.LinkText = "https://github.com/dotnet/runtime";
                 break;
             case "browsers":
                 viewModel.PageIndex = 1;

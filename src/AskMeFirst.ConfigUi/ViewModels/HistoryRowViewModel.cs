@@ -5,7 +5,7 @@ namespace AskMeFirst.ConfigUi.ViewModels;
 public sealed partial class HistoryRowViewModel(
     HistoryPageViewModel page,
     Uri url,
-    string time,
+    string origin,
     Destination destination,
     bool hasRule)
 {
@@ -13,7 +13,8 @@ public sealed partial class HistoryRowViewModel(
 
     public string Link { get; } = LinkSegment.Display(url);
 
-    public string Time => time;
+    /// <summary>When the link was opened, and from which app.</summary>
+    public string Origin => origin;
 
     public Destination Destination => destination;
 

@@ -56,6 +56,12 @@ Comments (`//` and `/* */`) are accepted by the parser. The file extension stays
       "priority": 80,
       "when": { "urlMatchesAny": ["*.youtube.com"] },
       "then": { "browser": "firefox", "private": true, "stripTracking": false }
+    },
+    {
+      "name": "Links from Slack",
+      "priority": 70,
+      "when": { "fromApp": "slack" },
+      "then": { "browser": "chrome", "profileId": "chrome-work" }
     }
   ],
 
@@ -84,6 +90,9 @@ All predicates are optional. Omitted = match anything.
 | `UrlMatchesAll: [globs]` | URL host+path matches every glob | `["https://*", "*.amazon.com/*"]` |
 | `UrlRegex: "..."` | URL matches a regex | `"^https://github\\.com/[^/]+/[^/]+/issues/\\d+"` |
 | `SchemeIn: [list]` | URL scheme is in the list | `["https"]` |
+| `fromApp: "..."` | the link was clicked in this app (Windows only) | `"slack"` |
+
+`fromApp` is the program's file name, ignoring case and `.exe`. AskMeFirst takes the app that started it, or the active window's app when that app has closed or a Windows component started it. When the app is unknown, and always on macOS and Linux, rules with `fromApp` are skipped.
 
 **Globs** use `*` for one segment and `**` across dots or path separators. A leading `*.` matches the site itself and any subdomain. Patterns match against the URL's host + path.
 
@@ -129,6 +138,9 @@ When the user picks a browser in the picker with a non-default remember option, 
 | `Just this once` | no rule |
 | `Always company.atlassian.net` | `UrlMatchesAny: ["company.atlassian.net"]` |
 | `Always atlassian.net and its subdomains` | `UrlMatchesAny: ["*.atlassian.net"]` |
+| `Always from Slack` (when the app is known) | `fromApp: "slack"` |
+
+Rules for one app are added ahead of rules for any app.
 
 Generated rules get `priority: 50` and `origin: "remember"`. The chosen profile is declared under `profiles` and referenced by `profileId`. Remembering the same site again replaces the earlier rule.
 

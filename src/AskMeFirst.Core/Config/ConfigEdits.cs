@@ -6,12 +6,14 @@ namespace AskMeFirst.Core.Config;
 public static class ConfigEdits
 {
     private const int DefaultPriority = 50;
+    private const int AnyLink = 2000;
 
     /// <summary>Returns the rules in the order they are evaluated.</summary>
     public static IReadOnlyList<Rule> InOrder(IReadOnlyList<Rule> rules) =>
         [.. rules.OrderByDescending(r => r.Priority)];
 
-    public static bool IsCatchAll(Rule rule) => RulePattern.From(rule.When).Kind == RulePatternKind.Everything;
+    public static bool IsCatchAll(Rule rule) =>
+        RulePattern.From(rule.When) is { Kind: RulePatternKind.Everything, FromApp: null };
 
     public static bool Same(Rule left, Rule right) => Json(left) == Json(right);
 
@@ -126,16 +128,18 @@ public static class ConfigEdits
         return id;
     }
 
+    /// <summary>Ranks how many links a rule catches. Rules for one app rank below all others.</summary>
     private static int Breadth(Rule rule)
     {
         RulePattern pattern = RulePattern.From(rule.When);
-        return pattern.Kind switch
+        int links = pattern.Kind switch
         {
-            RulePatternKind.Everything => int.MaxValue,
+            RulePatternKind.Everything => AnyLink,
             RulePatternKind.Site when pattern.IncludeSubdomains => 1000 - pattern.Text.Count(c => c == '.'),
             RulePatternKind.Site => 1,
             _ => 0,
         };
+        return pattern.FromApp is null ? links : links - (2 * AnyLink);
     }
 
     private static bool SameConditions(Rule left, Rule right) =>

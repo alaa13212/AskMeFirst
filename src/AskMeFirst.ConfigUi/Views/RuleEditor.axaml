@@ -15,14 +15,15 @@
                 <TextBlock Margin="0,6,0,0">Links on</TextBlock>
                 <StackPanel Grid.Column="1" Spacing="8">
                     <Border Classes="card" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding IsEditable}">
-                        <UniformGrid Columns="3">
+                        <UniformGrid Rows="1">
                             <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsSite}">Site</RadioButton>
                             <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsPartOfSite}">Part of a site</RadioButton>
                             <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsRegex}">Regex</RadioButton>
+                            <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsAnySite}" IsVisible="{Binding CanChooseApp}">Any site</RadioButton>
                         </UniformGrid>
                     </Border>
                     <TextBox Name="PatternBox" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}"
-                             IsVisible="{Binding IsEditable}" AutomationProperties.Name="Links on" />
+                             IsVisible="{Binding HasText}" AutomationProperties.Name="Links on" />
                     <CheckBox IsChecked="{Binding IncludeSubdomains}" IsVisible="{Binding IsSite}">Include subdomains</CheckBox>
                     <StackPanel IsVisible="{Binding IsCustom}" Margin="0,6,0,0" Spacing="4">
                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
@@ -34,6 +35,21 @@
                     <TextBlock Classes="small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding HasError}"
                                Foreground="{DynamicResource Token.Danger.Default}" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="104,*" IsVisible="{Binding CanChooseApp}">
+                <TextBlock Margin="0,6,0,0">From app</TextBlock>
+                <c:StillComboBox Grid.Column="1" ItemsSource="{Binding Apps}" SelectedItem="{Binding App}"
+                                 AutomationProperties.Name="From app">
+                    <c:StillComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AppChoice">
+                            <TextBlock TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding Title}" />
+                                <Run Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Token.Text.Dim}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </c:StillComboBox.ItemTemplate>
+                </c:StillComboBox>
             </Grid>
 
             <Grid ColumnDefinitions="104,*">

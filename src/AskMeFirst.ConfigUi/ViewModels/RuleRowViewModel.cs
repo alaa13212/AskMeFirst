@@ -52,7 +52,7 @@ public sealed partial class RuleRowViewModel : ReorderableRow
     {
         Rule = rule;
         RulePattern pattern = RulePattern.From(rule.When);
-        Pattern = pattern.Text;
+        Pattern = pattern.Kind == RulePatternKind.Everything ? _page.Window.LabelOf(pattern) : pattern.Text;
         Description = Describe(rule, pattern);
 
         Destination destination = catalog.ForRule(rule.Then);
@@ -80,7 +80,7 @@ public sealed partial class RuleRowViewModel : ReorderableRow
     [RelayCommand]
     private void Delete() => _page.Delete(this);
 
-    private static string Describe(Rule rule, RulePattern pattern)
+    private string Describe(Rule rule, RulePattern pattern)
     {
         string text = pattern.Kind switch
         {
@@ -89,8 +89,13 @@ public sealed partial class RuleRowViewModel : ReorderableRow
             RulePatternKind.Site => "Only this exact site",
             RulePatternKind.PartOfSite => "Only this part of the site",
             RulePatternKind.Regex => "Regex",
+            RulePatternKind.Everything => "Any site",
             _ => "Written in the config file",
         };
+        if (pattern.FromApp is not null && pattern.Kind != RulePatternKind.Everything)
+        {
+            text += $", only from {_page.Window.TitleOf(pattern.FromApp)}";
+        }
         return rule.Then.Private ? text + ", private window" : text;
     }
 }

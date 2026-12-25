@@ -17,7 +17,8 @@ public class RuleRouterTests
         FakeProfileDetector profiles,
         FakeLogger logger,
         AppConfig appConfig,
-        DateTimeOffset? now = null)
+        DateTimeOffset? now = null,
+        ISourceApps? sourceApps = null)
     {
         PredicateEvaluator evaluator = TestEvaluator.Default();
         IReadOnlyList<ITargetResolver> resolvers = TestResolvers.For(appConfig, evaluator);
@@ -34,7 +35,34 @@ public class RuleRouterTests
             launcher,
             logger,
             new NullNotifier(),
-            new FixedTimeProvider(now ?? Monday10amUtc));
+            new FixedTimeProvider(now ?? Monday10amUtc),
+            sourceApps ?? new NullSourceApps());
+    }
+
+    [Theory]
+    [InlineData("Slack", "chrome")]
+    [InlineData("Discord", "firefox")]
+    public void Route_UsesTheAppTheLinkCameFrom(string app, string expected)
+    {
+        FakeInventory inventory = new()
+        {
+            Browsers = [TestBrowser.Make("chrome", "Chrome", "/chrome"), TestBrowser.Make("firefox", "Firefox", "/firefox")],
+        };
+        FakeLauncher launcher = new();
+        AppConfig config = new()
+        {
+            Rules =
+            [
+                new Rule { When = new RuleWhen { FromApp = "slack" }, Then = new RuleThen { Browser = "chrome" } },
+                new Rule { Then = new RuleThen { Browser = "firefox" } },
+            ],
+        };
+        RuleRouter router = BuildRouter(
+            inventory, launcher, new FakeProfileDetector(), new FakeLogger(), config, sourceApps: new FakeSourceApps(app));
+
+        router.Route(new Uri("https://example.com"), null, null);
+
+        Assert.Equal(expected, Assert.Single(launcher.Launches).Browser.Id);
     }
 
     private static AppConfig TenRuleConfig()

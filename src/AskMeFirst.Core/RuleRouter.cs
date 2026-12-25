@@ -14,16 +14,20 @@ public sealed class RuleRouter(
     IUrlLauncher launcher,
     ILogger logger,
     INotifier notifier,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ISourceApps sourceApps)
 {
     public RouteResult Route(Uri url, string? explicitBrowserId, string? explicitProfileId)
     {
         Stopwatch totalSw = Stopwatch.StartNew();
+        SourceApp? fromApp = sourceApps.FindOpener();
+        logger.LogInfo($"from app: {fromApp?.Name ?? "unknown"}");
         RoutingContext ctx = RoutingContext.Create(
             url,
             timeProvider.GetUtcNow(),
             explicitBrowserId: explicitBrowserId,
-            explicitProfileId: explicitProfileId);
+            explicitProfileId: explicitProfileId,
+            fromApp: fromApp?.Name);
 
         Stopwatch ruleSw = Stopwatch.StartNew();
         RoutingIntent? intent = null;
@@ -42,7 +46,7 @@ public sealed class RuleRouter(
         {
             if (usePickerAsCatchAll)
             {
-                exitCode = HandlePicker(pickerRequests.Build(url), url);
+                exitCode = HandlePicker(pickerRequests.Build(url, fromApp), url);
             }
             else
             {
@@ -58,17 +62,17 @@ public sealed class RuleRouter(
         Stopwatch execSw = Stopwatch.StartNew();
         RoutingOutcome outcome = executor.Execute(intent, url);
         execSw.Stop();
-        exitCode = HandleOutcome(outcome, url);
+        exitCode = HandleOutcome(outcome, url, fromApp);
         totalSw.Stop();
         return new RouteResult(exitCode, new RoutingTimings(ruleSw.Elapsed, execSw.Elapsed, totalSw.Elapsed));
     }
 
-    private int HandleOutcome(RoutingOutcome outcome, Uri url) =>
+    private int HandleOutcome(RoutingOutcome outcome, Uri url, SourceApp? fromApp) =>
         outcome switch
         {
             Success success => LogAndLaunch(success, url),
             Failure { Code: RoutingExitCode.RuleBrowserNotFound } failure when usePickerAsCatchAll =>
-                AskInstead(failure, url),
+                AskInstead(failure, url, fromApp),
             Failure failure => LogAndReturnFailure(failure),
             ShowPicker showPicker => HandlePicker(showPicker.Request, url),
             _ => throw new InvalidOperationException($"Unknown outcome: {outcome.GetType().Name}"),
@@ -85,10 +89,10 @@ public sealed class RuleRouter(
         return TryLaunch(success.Browser, success.FinalUrl, success.Browser.DisplayName, url);
     }
 
-    private int AskInstead(Failure failure, Uri url)
+    private int AskInstead(Failure failure, Uri url, SourceApp? fromApp)
     {
         logger.LogWarn($"{failure.Message}. Asking instead.");
-        return HandlePicker(pickerRequests.Build(url), url);
+        return HandlePicker(pickerRequests.Build(url, fromApp), url);
     }
 
     private int LogAndReturnFailure(Failure failure)

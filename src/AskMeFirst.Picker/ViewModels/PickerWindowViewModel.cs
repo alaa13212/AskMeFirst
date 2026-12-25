@@ -138,7 +138,8 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
                 Url: _request.OriginalUrl,
                 BrowserId: browser.Id,
                 ProfileId: browser.Profile?.DirectoryName,
-                RuleWritten: ruleWritten));
+                RuleWritten: ruleWritten,
+                FromApp: _request.FromApp?.Name));
         }
 
         _logger.LogInfo($"Picker committed: {browser.DisplayName} ({rememberOpt.Kind})");
@@ -234,12 +235,17 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         string host = request.OriginalUrl.Host;
         bool hasHost = !string.IsNullOrEmpty(host);
 
-        return
+        ObservableCollection<RememberOptionViewModel> options =
         [
             new(RememberKind.Once, "Just this once"),
             new(RememberKind.AlwaysExactHost, $"Always {host}", isAvailable: hasHost, unavailableReason: "No host in URL"),
             new(RememberKind.AlwaysWildcardHost, $"Always {RulePattern.SiteOf(host)} and its subdomains", isAvailable: hasHost, unavailableReason: "No host in URL"),
         ];
+        if (request.FromApp is { } app)
+        {
+            options.Add(new(RememberKind.AlwaysFromApp, $"Always from {app.DisplayName}"));
+        }
+        return options;
     }
 
     private Rule BuildRememberRule(RememberKind kind, bool isPrivate)
@@ -250,6 +256,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         {
             RememberKind.AlwaysExactHost    => new RuleWhen { UrlMatchesAny = [host] },
             RememberKind.AlwaysWildcardHost => new RuleWhen { UrlMatchesAny = [$"*.{RulePattern.SiteOf(host)}"] },
+            RememberKind.AlwaysFromApp      => new RuleWhen { FromApp = _request.FromApp?.Name },
             _                               => new RuleWhen(),
         };
 
@@ -257,6 +264,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         {
             RememberKind.AlwaysExactHost    => host,
             RememberKind.AlwaysWildcardHost => $"*.{RulePattern.SiteOf(host)}",
+            RememberKind.AlwaysFromApp      => $"Links from {_request.FromApp?.DisplayName}",
             _                               => "Remembered",
         };
 

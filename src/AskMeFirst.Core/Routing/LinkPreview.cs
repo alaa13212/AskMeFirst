@@ -12,10 +12,11 @@ public sealed record LinkPreview(Rule? Rule, Browser? Browser, Uri FinalUrl)
         AppConfig config,
         IBrowserInventory inventory,
         IBrowserProfileDetector detector,
-        ILogger logger)
+        ILogger logger,
+        string? fromApp = null)
     {
         PredicateEvaluator evaluator = new(RoutingDefaults.Matchers());
-        RoutingContext context = RoutingContext.Create(url, DateTimeOffset.UtcNow);
+        RoutingContext context = RoutingContext.Create(url, DateTimeOffset.UtcNow, fromApp: fromApp);
         TrackingStripper stripper = new(config);
 
         Rule? rule = RuleEngine.FindMatch(config.Rules, context, evaluator);

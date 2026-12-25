@@ -2,6 +2,7 @@ using AskMeFirst.ConfigUi.Services;
 using AskMeFirst.Core.Abstractions;
 using AskMeFirst.Core.Audit;
 using AskMeFirst.Core.Config;
+using AskMeFirst.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,6 +18,7 @@ public sealed partial class ConfigWindowViewModel : ObservableObject
         _catalogSource = Config;
         Catalog = new DestinationCatalog(Config, services);
         Picks = services.Picks.Read();
+        RunningApps = services.SourceApps.Running();
         DefaultBrowser = new DefaultBrowserViewModel(this);
         Rules = new RulesPageViewModel(this);
         Browsers = new BrowsersPageViewModel(this);
@@ -32,6 +34,8 @@ public sealed partial class ConfigWindowViewModel : ObservableObject
     public DestinationCatalog Catalog { get; private set; }
 
     public IReadOnlyList<RecentPickEntry> Picks { get; private set; }
+
+    public IReadOnlyList<SourceApp> RunningApps { get; private set; }
 
     public DefaultBrowserViewModel DefaultBrowser { get; }
 
@@ -85,6 +89,7 @@ public sealed partial class ConfigWindowViewModel : ObservableObject
             Notice = null;
         }
         Picks = Services.Picks.Read();
+        RunningApps = Services.SourceApps.Running();
         ShowEverything();
     }
 
@@ -113,6 +118,14 @@ public sealed partial class ConfigWindowViewModel : ObservableObject
         Catalog = new DestinationCatalog(Config, Services);
         ShowEverything();
     }
+
+    /// <summary>Returns an app's display name, or its program name when it is not running.</summary>
+    public string TitleOf(string app) =>
+        RunningApps.FirstOrDefault(a => SourceApp.SameName(a.Name, app))?.DisplayName ?? app;
+
+    /// <summary>Returns what a pattern catches, in words, with the app's display name.</summary>
+    public string LabelOf(RulePattern pattern) =>
+        pattern.FromApp is null ? pattern.Label : (pattern with { FromApp = TitleOf(pattern.FromApp) }).Label;
 
     public void EditRule(Rule? rule, RulePattern? pattern = null, Destination? destination = null) =>
         Editor = new RuleEditorViewModel(this, rule, pattern, destination);

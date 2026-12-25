@@ -105,7 +105,7 @@ Installed browsers are found automatically and need no entry in the file.
 When no rule matches, the picker window opens under the mouse pointer with three sections:
 
 1. **Browser buttons**, one per browser profile, as arranged on the Browsers page. Press `1` to `9` to open, or `Ctrl` with the number for a private window. `Ctrl` works with a click and `Enter` too.
-2. **Remember options**: just this once, always this host, or always this site and its subdomains. The rule remembers the exact profile you picked.
+2. **Remember options**: just this once, always this host, always this site and its subdomains, or always from the app you clicked in (Windows only). The rule remembers the exact profile you picked.
 3. **Live URL** — the original URL, plus the resolved URL if it's a known shortener (t.co etc.) and the request completes within 1 s.
 
 `Esc` or `X` cancels without launching. `Enter` commits the highlighted browser. Links opened in a private window are left out of the history.
