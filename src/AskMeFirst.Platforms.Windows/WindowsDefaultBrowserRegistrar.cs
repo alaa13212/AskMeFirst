@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using AskMeFirst.Core.Abstractions;
@@ -87,7 +88,20 @@ public sealed partial class WindowsDefaultBrowserRegistrar(RegistryKey root, str
     private static string? AppNameOf(string progId)
     {
         using RegistryKey? application = Registry.ClassesRoot.OpenSubKey($@"{progId}\Application");
-        return application?.GetValue("ApplicationName") is string name && !name.StartsWith('@') ? name : null;
+        if (application?.GetValue("ApplicationName") is string name && !name.StartsWith('@'))
+        {
+            return name;
+        }
+
+        using RegistryKey? command = Registry.ClassesRoot.OpenSubKey($@"{progId}\shell\open\command");
+        return ProductNameOf(command?.GetValue("") as string);
+    }
+
+    private static string? ProductNameOf(string? command)
+    {
+        string path = command?.Split('"', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+        string? product = File.Exists(path) ? FileVersionInfo.GetVersionInfo(path).ProductName : null;
+        return string.IsNullOrWhiteSpace(product) ? null : product;
     }
 
     private void WriteProgId(string exePath, string icon)

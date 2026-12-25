@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+             x:Class="AskMeFirst.ConfigUi.Views.RulesPage"
+             x:DataType="vm:RulesPageViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="10,8,18,18">
+
+            <Border Classes="strip warning" IsVisible="{Binding Window.DefaultBrowser.IsInactive}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Classes="heading">Links are not coming here yet</TextBlock>
+                        <TextBlock Classes="small" Text="{Binding Window.DefaultBrowser.SetupText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Classes="primary" Grid.Column="1" Content="{Binding Window.DefaultBrowser.SetupLabel}"
+                            Command="{Binding Window.DefaultBrowser.UseCommand}" />
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,8,Auto" Margin="0,0,0,12">
+                <TextBox Text="{Binding LinkText}" PlaceholderText="Paste a link to see where it opens"
+                         AutomationProperties.Name="Link to test" />
+                <Button Classes="primary" Grid.Column="2" Command="{Binding AddRuleCommand}">Add rule</Button>
+            </Grid>
+
+            <TextBlock Classes="dim small" Margin="2,-6,0,12" IsVisible="{Binding IsNotALink}">This is not a web link.</TextBlock>
+
+            <Border Classes="card" Margin="0,-4,0,12" Padding="12,10" BorderBrush="{DynamicResource Token.Accent.Default}"
+                    IsVisible="{Binding HasTest}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                        <Image Source="{Binding Test.Destination.Icon}" IsVisible="{Binding Test.Destination.HasIcon}"
+                               Width="20" Height="20" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap">
+                            <Run Text="{Binding Test.Headline}" />
+                            <Run Text="{Binding Test.Destination.Subtitle}" FontSize="12" Foreground="{DynamicResource Token.Text.Dim}" />
+                        </TextBlock>
+                    </Grid>
+                    <Button Classes="plain" Grid.Column="1" Command="{Binding OpenTestedCommand}">Open it</Button>
+                    <c:LinkTextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"
+                                     Link="{Binding Test.Link}" />
+                </Grid>
+            </Border>
+
+            <Border Classes="strip" IsVisible="{Binding HasSuggestion}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock Text="{Binding SuggestionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Classes="plain" Grid.Column="1" Margin="12,0,8,0" Command="{Binding AcceptSuggestionCommand}">Always open there</Button>
+                    <Button Classes="link quiet" Grid.Column="2" Command="{Binding DismissSuggestionCommand}">Dismiss</Button>
+                </Grid>
+            </Border>
+
+            <Border Classes="card" ClipToBounds="True" IsVisible="{Binding Window.CanEdit}">
+                <StackPanel>
+                    <Grid ColumnDefinitions="22,*,190,38" Margin="12,6" IsVisible="{Binding !IsEmpty}">
+                        <TextBlock Classes="dim small" Grid.Column="1">Links on</TextBlock>
+                        <TextBlock Classes="dim small" Grid.Column="2">Open in</TextBlock>
+                    </Grid>
+
+                    <StackPanel Margin="20,34" Spacing="4" IsVisible="{Binding IsEmpty}">
+                        <TextBlock Classes="heading" HorizontalAlignment="Center">No rules yet</TextBlock>
+                        <TextBlock Classes="dim" TextAlignment="Center" TextWrapping="Wrap"
+                                   Text="Click a link anywhere, pick a browser and choose “Always”. The rule shows up here." />
+                    </StackPanel>
+
+                    <ItemsControl Name="RuleList" ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                <Panel>
+                                    <Border Classes="row" Classes.hit="{Binding IsHit}" Classes.passed="{Binding IsPassed}"
+                                            Classes.dragging="{Binding IsDragging}">
+                                        <Grid ColumnDefinitions="22,*,190,38">
+                                            <c:ReorderGrip />
+                                            <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Pattern}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Pattern}" />
+                                                <TextBlock Classes="dim small" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <c:StillComboBox Grid.Column="2" VerticalAlignment="Center"
+                                                             ItemsSource="{Binding Options}" SelectedItem="{Binding Destination}"
+                                                             ItemTemplate="{StaticResource DestinationTemplate}"
+                                                             AutomationProperties.Name="Open in" />
+                                            <Button Classes="icon" Grid.Column="3" HorizontalAlignment="Right" AutomationProperties.Name="More">
+                                                <PathIcon Data="{StaticResource MoreIcon}" />
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuItem Header="Edit" Command="{Binding EditCommand}" />
+                                                        <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" />
+                                                        <MenuItem Header="Move down" Command="{Binding MoveDownCommand}" />
+                                                        <Separator />
+                                                        <MenuItem Header="Delete" Command="{Binding DeleteCommand}" />
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                    <Border Classes="marker" IsVisible="{Binding IsHit}" />
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Panel Background="{DynamicResource Token.Surface.Primary}">
+                        <Border Classes="row" Classes.hit="{Binding IsCatchAllHit}" Classes.passed="{Binding IsCatchAllPassed}">
+                            <Grid ColumnDefinitions="22,*,190,38">
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center">Everything else</TextBlock>
+                                <c:StillComboBox Name="CatchAllBox" Grid.Column="2" VerticalAlignment="Center"
+                                                 ItemsSource="{Binding CatchAllOptions}" SelectedItem="{Binding CatchAll}"
+                                                 ItemTemplate="{StaticResource DestinationTemplate}"
+                                                 AutomationProperties.Name="Open everything else in" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="marker" IsVisible="{Binding IsCatchAllHit}" />
+                    </Panel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

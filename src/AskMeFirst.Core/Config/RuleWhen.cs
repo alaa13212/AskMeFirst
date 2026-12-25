@@ -2,11 +2,11 @@ namespace AskMeFirst.Core.Config;
 
 public sealed record RuleWhen
 {
-    public IReadOnlyList<string>? UrlMatchesAny { get; init; }
+    public IReadOnlyList<string>? UrlMatchesAny { get; set; }
 
-    public IReadOnlyList<string>? UrlMatchesAll { get; init; }
+    public IReadOnlyList<string>? UrlMatchesAll { get; set; }
 
-    public string? UrlRegex { get; init; }
+    public string? UrlRegex { get; set; }
 
-    public IReadOnlyList<string>? SchemeIn { get; init; }
+    public IReadOnlyList<string>? SchemeIn { get; set; }
 }

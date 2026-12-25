@@ -2,7 +2,7 @@
 
 ## Where we are
 
-Phases 0 to 6 work. The old management window was removed and is being redesigned with the user. Structure is agreed (Rules, Browsers, History, Settings); the visual design needs approval before building.
+Phases 0 to 7 work. The config window follows the mockup the user chose: Rules, Browsers, History, Settings.
 
 ## Done this session
 
@@ -13,19 +13,23 @@ Phases 0 to 6 work. The old management window was removed and is being redesigne
 - Windows messages use a message box; `msg.exe` is missing on Home editions. No console window when a link is clicked.
 - Browsers installed per user on Windows are discovered.
 - The Native AOT build works again: the app resources are compiled in `AvaloniaApp.axaml`.
+- Config window in `src/AskMeFirst.ConfigUi`, opened by `askmefirst config` or without arguments.
+- `picker` config section sets order, names and visibility. `browsers` adds or overrides apps.
+- Entries missing from the config file keep their defaults instead of becoming null.
 - CI runs on pull requests, and `v*` tags publish a GitHub release.
 
 ## Next
 
-1. Build the config window as `askmefirst config`, also opened when the app starts without arguments.
-2. Wire the `browsers` config section (custom apps, names, order) as part of that window. Nothing reads it yet.
+1. Register on a real Windows machine and click links end to end.
+2. Merge PR #5 and tag the first release, after the user agrees.
 3. macOS: handle the open-URL event. Until then the app cannot be the default browser there.
-4. Register on a real Windows machine and click links end to end.
-5. Tag the first release.
 
 ## Known gaps
 
 - Library `#pragma` suppressions do not silence trim errors in the AOT compiler. Fix the cause instead.
+- Saving from the window drops comments in the config file.
+- The app has no icon of its own.
+- Config records use `set`, not `init`: the JSON source generator nulls missing `init` properties.
 - The launch benchmark measures in-process work only, not process start.
 
 ## Style rules

@@ -37,4 +37,20 @@ public class ConfigStoreTests : IDisposable
 
         Assert.Equal("{ broken", File.ReadAllText(_path));
     }
+
+    [Fact]
+    public void Load_MissingEntries_KeepTheirDefaults()
+    {
+        File.WriteAllText(_path, """{ "settings": { "unshorten": false }, "rules": [{ "then": { "browser": "chrome" } }] }""");
+
+        AppConfig config = new ConfigStore(_path).Current;
+
+        Assert.True(config.Settings.StripTracking);
+        Assert.False(config.Settings.Unshorten);
+        Assert.Equal(TimeSpan.FromHours(24), config.Settings.InventoryCacheTtl);
+        Assert.Empty(config.Picker);
+        Assert.Empty(config.Profiles);
+        Assert.Equal(RuleOrigin.User, config.Rules[0].Origin);
+        Assert.NotNull(config.Rules[0].When);
+    }
 }

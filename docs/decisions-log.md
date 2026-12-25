@@ -537,3 +537,15 @@ Pre-grill fold-in from prototype session. See [`docs/phase-7-design.md`](./phase
 ## 98. Remembered rules store the profile
 
 **Rationale**: A pick is a browser profile, not just a browser. The writer declares the profile and references it from the rule.
+
+## 99. Config window: four pages, saved right away
+
+**Rationale**: Rules, Browsers, History and Settings, from the mockup the user chose. Edits apply immediately and deletions can be undone, so there are no drafts and no save prompts. Only the rule editor has a Save button.
+
+## 100. `picker` section replaces `ProfileSpec.Pinned`
+
+**Rationale**: Order, names and visibility belong to the picker, not to the profiles rules refer to. Supersedes #69.
+
+## 101. The app opens the config window without arguments
+
+**Rationale**: Double-clicking the app used to print help to a console nobody saw. `--help` still prints it.

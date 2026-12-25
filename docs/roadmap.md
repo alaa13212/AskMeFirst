@@ -2,7 +2,7 @@
 
 Phased build plan. Each phase ships a working artifact you can use daily. No "v1 won't compile until phase 5."
 
-**Currently in: finishing v1. Phases 0 to 6 are done; the Phase 7 window is being rebuilt.**
+**Currently in: finishing v1. Phases 0 to 7 are done; the first release is next.**
 
 ---
 
@@ -109,11 +109,11 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 
 ## Phase 7 (optional) — Management UI (1-2 weeks)
 
-**Status**: 🚧 Rebuilding. The first version edited settings the router never read, so it was removed on 2026-12-25.
+**Status**: ✅ Done. The first version edited settings the router never read, so it was replaced on 2026-12-25.
 
 - [x] Structure agreed: Rules, Browsers, History, Settings
-- [ ] Visual design agreed
-- [ ] Window built on the same routing code a real click uses
+- [x] Visual design agreed
+- [x] Window built on the same routing code a real click uses
 
 ---
 

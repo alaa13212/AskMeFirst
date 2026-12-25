@@ -35,9 +35,10 @@ AskMeFirst/
 ├── samples/askmefirst.example.json
 ├── src/AskMeFirst/                    ← CLI binary and composition root
 ├── src/AskMeFirst.Core/               ← domain logic
-├── src/AskMeFirst.Picker/             ← Avalonia picker
+├── src/AskMeFirst.Picker/             ← Avalonia picker, shared theme
+├── src/AskMeFirst.ConfigUi/           ← Avalonia config window
 ├── src/AskMeFirst.Platforms.*/        ← per-OS integration
-├── tests/                             ← xUnit (Core.Tests, Picker.Tests)
+├── tests/                             ← xUnit (Core.Tests, Picker.Tests, ConfigUi.Tests)
 ├── docs/                              ← planning docs + HANDOFF.md
 │   ├── HANDOFF.md                     ← read first on session start
 │   ├── decisions-log.md               ← 25 locked decisions
@@ -83,7 +84,7 @@ Per [`docs/roadmap.md`](./docs/roadmap.md):
 | Phase | Status | Target |
 |---|---|---|
 | 0 to 6 | ✅ Done | CLI, rules, picker, OS registration, link processing, polish |
-| 7 — Config window | 🚧 Rebuilding | Rules, Browsers, History, Settings |
+| 7 — Config window | ✅ Done | Rules, Browsers, History, Settings |
 | 8 — Daemon | 📋 Not in v1 | Conflicts with the "no daemon" decision |
 | 9 — Installers | 📋 Partly | GitHub Releases on version tags; package managers later |
 

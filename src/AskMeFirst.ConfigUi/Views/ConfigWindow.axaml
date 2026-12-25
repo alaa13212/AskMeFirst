@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+        xmlns:v="using:AskMeFirst.ConfigUi.Views"
+        x:Class="AskMeFirst.ConfigUi.Views.ConfigWindow"
+        x:DataType="vm:ConfigWindowViewModel"
+        Title="AskMeFirst"
+        Width="760" Height="560" MinWidth="620" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Token.Surface.Primary}"
+        Foreground="{DynamicResource Token.Text.Primary}"
+        FontSize="14">
+
+    <Window.Styles>
+        <StyleInclude Source="avares://AskMeFirst.ConfigUi/Views/Styles.axaml" />
+    </Window.Styles>
+
+    <Panel>
+        <Grid ColumnDefinitions="132,*" RowDefinitions="Auto,*,Auto"
+              IsEnabled="{Binding !IsEditing}" Classes.behind="{Binding IsEditing}">
+            <Grid.Styles>
+                <Style Selector="Grid.behind">
+                    <Setter Property="Opacity" Value="0.35" />
+                </Style>
+            </Grid.Styles>
+
+            <ListBox Classes="nav" Grid.RowSpan="3" SelectedIndex="{Binding PageIndex}" SelectionMode="AlwaysSelected"
+                     AutomationProperties.Name="Pages">
+                <ListBoxItem>Rules</ListBoxItem>
+                <ListBoxItem>Browsers</ListBoxItem>
+                <ListBoxItem>History</ListBoxItem>
+                <ListBoxItem>Settings</ListBoxItem>
+            </ListBox>
+
+            <Border Classes="strip warning" Grid.Column="1" Margin="10,8,18,4" IsVisible="{Binding HasConfigProblem}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Classes="heading" Text="Your rules are off until the config file is fixed" TextWrapping="Wrap" />
+                        <TextBlock Classes="small" Text="{Binding ConfigProblem}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Classes="primary" Grid.Column="1" Command="{Binding OpenConfigFileCommand}">Open file</Button>
+                </Grid>
+            </Border>
+
+            <Panel Grid.Row="1" Grid.Column="1">
+                <v:RulesPage DataContext="{Binding Rules}" IsVisible="{Binding Window.IsRulesPage}" IsEnabled="{Binding Window.CanEdit}" />
+                <v:BrowsersPage DataContext="{Binding Browsers}" IsVisible="{Binding Window.IsBrowsersPage}" IsEnabled="{Binding Window.CanEdit}" />
+                <v:HistoryPage DataContext="{Binding History}" IsVisible="{Binding Window.IsHistoryPage}" />
+                <v:SettingsPage DataContext="{Binding Settings}" IsVisible="{Binding Window.IsSettingsPage}" />
+            </Panel>
+
+            <Border Classes="card" Grid.Row="2" Grid.Column="1" Margin="10,0,18,12" Padding="12,6" IsVisible="{Binding HasNotice}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock Text="{Binding Notice.Text}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Button Classes="link" Grid.Column="1" Margin="8,0,0,0" IsVisible="{Binding Notice.CanUndo}"
+                            Command="{Binding Notice.Undo}">Undo</Button>
+                    <Button Classes="icon" Grid.Column="2" Margin="4,0,0,0" Command="{Binding DismissNoticeCommand}"
+                            AutomationProperties.Name="Close message">
+                        <PathIcon Data="{StaticResource CloseIcon}" Width="9" Height="9" />
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Background="Transparent" IsVisible="{Binding IsEditing}">
+            <ContentControl Content="{Binding Editor}" ClipToBounds="False" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:RuleEditorViewModel">
+                        <v:RuleEditor />
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+        </Border>
+    </Panel>
+</Window>

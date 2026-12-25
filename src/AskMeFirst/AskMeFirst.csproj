@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AskMeFirst.ConfigUi\AskMeFirst.ConfigUi.csproj" />
     <ProjectReference Include="..\AskMeFirst.Core\AskMeFirst.Core.csproj" />
     <ProjectReference Include="..\AskMeFirst.Picker\AskMeFirst.Picker.csproj" />
     <ProjectReference Include="..\AskMeFirst.Platforms.Windows\AskMeFirst.Platforms.Windows.csproj" />

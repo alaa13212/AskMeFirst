@@ -2,11 +2,11 @@ namespace AskMeFirst.Core.Config;
 
 public sealed record RuleThen
 {
-    public string Browser { get; init; } = "";
+    public string Browser { get; set; } = "";
 
-    public string? ProfileId { get; init; }
+    public string? ProfileId { get; set; }
 
-    public bool Private { get; init; }
+    public bool Private { get; set; }
 
-    public bool? StripTracking { get; init; }
+    public bool? StripTracking { get; set; }
 }

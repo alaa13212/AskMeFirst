@@ -1,6 +1,6 @@
 # Phase 7 — Management UI design
 
-**Status**: 🚧 Grill complete (2026-07-10). Implementation-ready.
+**Status**: Superseded. This describes the first window, which was removed. See decisions 97 and 99.
 **Source**: HTML prototypes at `prototypes/phase-7-mgmt-ui/` (variants A / B / C / D; D chosen)
 **Decisions**: 86–96 in [`docs/decisions-log.md`](./docs/decisions-log.md)
 **Roadmap section**: Phase 7 (optional) — Management UI (1–2 weeks)

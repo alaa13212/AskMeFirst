@@ -17,6 +17,7 @@
             <SolidColorBrush x:Key="Token.Icon.FallbackBg"   Color="#E0E0E0" />
             <SolidColorBrush x:Key="Token.Success.Default"   Color="#107C10" />
             <SolidColorBrush x:Key="Token.Warning.Default"   Color="#B26B00" />
+            <SolidColorBrush x:Key="Token.Warning.SoftBg"    Color="#FFF4DF" />
             <SolidColorBrush x:Key="Token.Danger.Default"    Color="#C42B1C" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
@@ -28,13 +29,14 @@
             <SolidColorBrush x:Key="Token.Border.Strong"     Color="#444C56" />
             <SolidColorBrush x:Key="Token.Text.Primary"      Color="#E6EDF3" />
             <SolidColorBrush x:Key="Token.Text.Dim"          Color="#8B949E" />
-            <SolidColorBrush x:Key="Token.Text.OnAccent"     Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Token.Text.OnAccent"     Color="#0D1117" />
             <SolidColorBrush x:Key="Token.Accent.Default"    Color="#58A6FF" />
             <SolidColorBrush x:Key="Token.Accent.SoftBg"     Color="#1F3055" />
             <SolidColorBrush x:Key="Token.Accent.SoftBgHover" Color="#2A4365" />
             <SolidColorBrush x:Key="Token.Icon.FallbackBg"   Color="#21262D" />
             <SolidColorBrush x:Key="Token.Success.Default"   Color="#3FB950" />
             <SolidColorBrush x:Key="Token.Warning.Default"   Color="#D29922" />
+            <SolidColorBrush x:Key="Token.Warning.SoftBg"    Color="#2C2413" />
             <SolidColorBrush x:Key="Token.Danger.Default"    Color="#F85149" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>

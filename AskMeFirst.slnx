@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AskMeFirst/AskMeFirst.csproj" />
+    <Project Path="src/AskMeFirst.ConfigUi/AskMeFirst.ConfigUi.csproj" />
     <Project Path="src/AskMeFirst.Core/AskMeFirst.Core.csproj" />
     <Project Path="src/AskMeFirst.Picker/AskMeFirst.Picker.csproj" />
     <Project Path="src/AskMeFirst.Platforms.Windows/AskMeFirst.Platforms.Windows.csproj" />
@@ -9,6 +10,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AskMeFirst.Core.Tests/AskMeFirst.Core.Tests.csproj" />
+    <Project Path="tests/AskMeFirst.ConfigUi.Tests/AskMeFirst.ConfigUi.Tests.csproj" />
     <Project Path="tests/AskMeFirst.Picker.Tests/AskMeFirst.Picker.Tests.csproj" />
   </Folder>
 </Solution>

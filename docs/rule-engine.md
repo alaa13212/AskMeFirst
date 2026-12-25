@@ -17,75 +17,54 @@ Comments (`//` and `/* */`) are accepted by the parser. The file extension stays
 ```jsonc
 {
   "settings": {
-    "DefaultBrowserId": null,
-    "StripTracking": true,
-    "Unshorten": false,
-    "InventoryCacheTtl": 24
+    "stripTracking": true,
+    "unshorten": true,
+    "inventoryCacheTtl": "1.00:00:00"
   },
 
-  "TrackingParamsExtra": ["si", "feature", "igshid"],
-  "TrackingParamsOverride": false,
+  "trackingParamsExtra": ["si", "igshid"],
+  "trackingParamsOverride": false,
 
-  "UnshortenDomainsExtra": ["myshortener.company.com"],
-  "Unshorten_domains_override": false,
+  "unshortenDomainsExtra": ["go.example.com"],
+  "unshortenDomainsOverride": false,
 
+  // Only needed for apps that are not detected, or to override a detected one.
   "browsers": [
-    {
-      "id": "chrome-personal",
-      "DisplayName": "Chrome (Personal)",
-      "executable": "auto",
-      "profile": "Default"
-    },
-    {
-      "id": "chrome-work",
-      "DisplayName": "Chrome (Work)",
-      "executable": "auto",
-      "profile": "Profile 1"
-    },
-    {
-      "id": "firefox-work",
-      "DisplayName": "Firefox (Work)",
-      "executable": "/Applications/Firefox Work.app/Contents/MacOS/firefox",
-      "profile": "work"
-    }
+    { "id": "nightly", "displayName": "Nightly", "executable": "/opt/nightly/firefox" }
+  ],
+
+  // Profiles that rules refer to. "directory" is the name shown by `askmefirst --list`.
+  "profiles": [
+    { "id": "chrome-work", "browserId": "chrome", "directory": "Profile 1" }
+  ],
+
+  // Order, names and visibility in the picker. Anything not listed comes after, visible.
+  "picker": [
+    { "browser": "chrome", "profile": "Profile 1", "name": "Work" },
+    { "browser": "edge", "profile": "Default", "hidden": true }
   ],
 
   "rules": [
     {
-      "name": "Work domains to Firefox Work profile",
-      "priority": 100,
-      "when": {
-        "UrlMatchesAny": ["*.atlassian.net", "*.github.com", "*.slack.com"]
-      },
-      "then": {
-        "browser": "firefox-work",
-        "StripTracking": true
-      }
-    },
-    {
-      "name": "YouTube always to personal Chrome",
-      "priority": 80,
-      "when": {
-        "UrlMatchesAny": ["youtube.com", "youtu.be"]
-      },
-      "then": {
-        "browser": "chrome-personal"
-      }
-    },
-    {
-      "name": "GitHub PRs to Chrome Work",
+      "name": "Pull requests",
       "priority": 90,
-      "when": {
-        "UrlRegex": "^https://github\\.com/[^/]+/[^/]+/pull/\\d+"
-      },
-      "then": {
-        "browser": "chrome-work",
-        "profile": "Work"
-      }
+      "when": { "urlRegex": "^https://github\\.com/[^/]+/[^/]+/pull/\\d+" },
+      "then": { "browser": "chrome", "profileId": "chrome-work" }
+    },
+    {
+      "name": "youtube.com",
+      "priority": 80,
+      "when": { "urlMatchesAny": ["*.youtube.com"] },
+      "then": { "browser": "firefox", "private": true, "stripTracking": false }
     }
-  ]
+  ],
+
+  // Sites the window no longer suggests a rule for.
+  "dismissedSuggestions": ["example.com"]
 }
 ```
+
+Entries left out keep their defaults. Reordering rules in the window sets every priority to 0 and stores them in evaluation order.
 
 ## Rule evaluation
 
@@ -106,7 +85,7 @@ All predicates are optional. Omitted = match anything.
 | `UrlRegex: "..."` | URL matches a regex | `"^https://github\\.com/[^/]+/[^/]+/issues/\\d+"` |
 | `SchemeIn: [list]` | URL scheme is in the list | `["https"]` |
 
-**Globs** use `*` for one segment and `**` across dots or path separators. Patterns match against the URL's host + path.
+**Globs** use `*` for one segment and `**` across dots or path separators. A leading `*.` matches the site itself and any subdomain. Patterns match against the URL's host + path.
 
 ## Actions
 
@@ -184,4 +163,4 @@ Config is validated at load.
 
 v1: config is re-read on every CLI invocation. mtime check is <1 ms.
 
-Phase 7+ management UI can hot-reload via filesystem watcher.
+The config window reads the file again whenever it is activated.

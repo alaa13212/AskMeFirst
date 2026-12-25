@@ -6,25 +6,20 @@ A cross-platform **browser router** — install once as the OS default browser, 
 
 ## Quick start
 
-```bash
-# 1. Install — registers AskMeFirst as a default-browser candidate on this OS.
-askmefirst install
+1. Run `askmefirst` without arguments. The window opens.
+2. Choose **Open Default apps** (Windows) or **Use AskMeFirst** (Linux) to make it the default browser.
+3. Click links as usual. When AskMeFirst asks, pick a browser, and choose "Always" to turn the pick into a rule.
 
-# 2. Seed your config — one starter rule, fully commented.
-askmefirst init
+## The window
 
-# 3. Open the OS Default Apps picker and choose AskMeFirst.
-# Windows: Settings → Apps → Default apps → AskMeFirst
-# macOS:   System Settings → Desktop & Dock → Default web browser
-# Linux:   usually auto-claimed via xdg-mime
+`askmefirst config`, or starting the app without arguments, opens it.
 
-# 4. Edit the config to your taste.
-$EDITOR ~/.config/AskMeFirst/config.json   # Linux
-$EDITOR ~/Library/Application\ Support/AskMeFirst/config.json   # macOS
-notepad %APPDATA%\AskMeFirst\config.json   # Windows
+- **Rules**: where links open, checked from top to bottom. Paste a link to see which rule catches it.
+- **Browsers**: which browsers and profiles are offered when AskMeFirst asks, their order and names. Apps that were not detected can be added here.
+- **History**: links you were asked about. Any of them can become a rule.
+- **Settings**: default browser, tracking removal, short links and the config file.
 
-# 5. Click any link. AskMeFirst routes it. Done.
-```
+Changes are saved right away. Saving rewrites the config file, so comments in it are lost.
 
 ## What it does
 
@@ -48,6 +43,9 @@ notepad %APPDATA%\AskMeFirst\config.json   # Windows
 ```
 askmefirst <url> [--browser <id>] [--profile <profileId>] [--verbose]
     Route a URL to the chosen browser. (default — anything without a flag is a URL)
+
+askmefirst config
+    Open the window for rules, browsers and settings. Also opens without arguments.
 
 askmefirst init
     Write a starter config to the OS-standard path. Skips if one already exists.
@@ -89,9 +87,6 @@ Minimal schema tour — copy-paste starting point:
 ```jsonc
 {
   "settings": { "stripTracking": true },
-  "browsers": [
-    { "id": "chrome", "displayName": "Chrome", "executable": "auto" }
-  ],
   "rules": [
     {
       "name": "GitHub PRs go to Chrome",
@@ -103,13 +98,13 @@ Minimal schema tour — copy-paste starting point:
 }
 ```
 
-The `executable: "auto"` form resolves via OS discovery (browsers in standard install locations). Use an absolute path to pin a specific install.
+Installed browsers are found automatically and need no entry in the file.
 
 ## How does the picker work?
 
 When no rule matches, the picker window opens with three sections:
 
-1. **Browser buttons**, one per known browser profile. Press `1` to `9` to open.
+1. **Browser buttons**, one per browser profile, as arranged on the Browsers page. Press `1` to `9` to open.
 2. **Remember options**: just this once, always this host, or always this site and its subdomains. The rule remembers the exact profile you picked.
 3. **Live URL** — the original URL, plus the resolved URL if it's a known shortener (t.co etc.) and the request completes within 1 s.
 
@@ -142,6 +137,7 @@ samples/              ← example configs
 src/AskMeFirst/       ← CLI binary
 src/AskMeFirst.Core/  ← domain logic (no UI deps, AOT-safe)
 src/AskMeFirst.Picker/← Avalonia picker window
+src/AskMeFirst.ConfigUi/ ← config window
 src/AskMeFirst.Platforms.*/
                       ← per-OS inventory / launcher / registrar
 tests/                ← xUnit

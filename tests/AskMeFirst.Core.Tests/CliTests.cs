@@ -6,13 +6,6 @@ namespace AskMeFirst.Core.Tests;
 public class CliTests
 {
     [Fact]
-    public void NoArgs_ReturnsNonZero()
-    {
-        (int exitCode, _, _) = Run("");
-        Assert.NotEqual(0, exitCode);
-    }
-
-    [Fact]
     public void Version_PrintsVersionAndExitsZero()
     {
         (int exitCode, string stdout, _) = Run("--version");

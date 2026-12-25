@@ -11,13 +11,7 @@ internal static class Program
         Platforms.Windows.WindowsConsole.CloseIfUnshared();
 #endif
         string[] cli = Environment.GetCommandLineArgs();
-        string[] userArgs = cli.Length > 1 ? cli[1..] : [];
-
-        if (userArgs.Length == 0)
-        {
-            Console.Error.WriteLine(HelpFormatter.Render(BuildRegistry()));
-            return 1;
-        }
+        string[] userArgs = cli.Length > 1 ? cli[1..] : [ConfigCommand.CommandName];
 
         try
         {
@@ -50,6 +44,7 @@ internal static class Program
     {
         return new CommandRegistry()
             .RegisterDefault(new RouteCommand())
+            .Register(new ConfigCommand())
             .Register(new VersionCommand())
             .Register(new HelpCommand())
             .Register(new BenchCommand())

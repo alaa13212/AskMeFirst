@@ -2,9 +2,9 @@ namespace AskMeFirst.Core.Config;
 
 public sealed record Settings
 {
-    public bool StripTracking { get; init; } = true;
+    public bool StripTracking { get; set; } = true;
 
-    public bool Unshorten { get; init; } = true;
+    public bool Unshorten { get; set; } = true;
 
-    public TimeSpan InventoryCacheTtl { get; init; } = TimeSpan.FromHours(24);
+    public TimeSpan InventoryCacheTtl { get; set; } = TimeSpan.FromHours(24);
 }

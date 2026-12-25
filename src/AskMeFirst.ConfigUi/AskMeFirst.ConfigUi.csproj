@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>AskMeFirst.ConfigUi</RootNamespace>
+    <AssemblyName>AskMeFirst.ConfigUi</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AskMeFirst.Core\AskMeFirst.Core.csproj" />
+    <ProjectReference Include="..\AskMeFirst.Picker\AskMeFirst.Picker.csproj" />
+  </ItemGroup>
+
+</Project>
