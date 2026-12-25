@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+             x:Class="AskMeFirst.ConfigUi.Views.RuleEditor"
+             x:DataType="vm:RuleEditorViewModel"
+             Width="500" Margin="12" ClipToBounds="False"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <Border Background="{DynamicResource Token.Surface.Primary}" BorderBrush="{DynamicResource Token.Border.Strong}"
+            BorderThickness="1" CornerRadius="8" Padding="18" BoxShadow="0 10 32 0 #4C000000">
+        <StackPanel Spacing="14">
+            <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" />
+
+            <Grid ColumnDefinitions="104,*">
+                <TextBlock Margin="0,6,0,0">Links on</TextBlock>
+                <StackPanel Grid.Column="1" Spacing="8">
+                    <Border Classes="card" CornerRadius="4" ClipToBounds="True" IsVisible="{Binding IsEditable}">
+                        <UniformGrid Rows="1">
+                            <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsSite}">Site</RadioButton>
+                            <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsPartOfSite}">Part of a site</RadioButton>
+                            <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsRegex}">Regex</RadioButton>
+                            <RadioButton Classes="segment" GroupName="Kind" IsChecked="{Binding IsAnySite}" IsVisible="{Binding CanChooseApp}">Any site</RadioButton>
+                        </UniformGrid>
+                    </Border>
+                    <TextBox Name="PatternBox" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}"
+                             IsVisible="{Binding HasText}" AutomationProperties.Name="Links on" />
+                    <CheckBox IsChecked="{Binding IncludeSubdomains}" IsVisible="{Binding IsSite}">Include subdomains</CheckBox>
+                    <StackPanel IsVisible="{Binding IsCustom}" Margin="0,6,0,0" Spacing="4">
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                        <TextBlock Classes="dim small" TextWrapping="Wrap"
+                                   Text="These conditions were written in the config file and can only be changed there." />
+                    </StackPanel>
+                    <TextBlock Classes="dim small" Text="{Binding Caught}" TextWrapping="Wrap"
+                               IsVisible="{Binding Caught, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding HasError}"
+                               Foreground="{DynamicResource Token.Danger.Default}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="104,*" IsVisible="{Binding CanChooseApp}">
+                <TextBlock Margin="0,6,0,0">From app</TextBlock>
+                <c:StillComboBox Grid.Column="1" ItemsSource="{Binding Apps}" SelectedItem="{Binding App}"
+                                 AutomationProperties.Name="From app">
+                    <c:StillComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AppChoice">
+                            <TextBlock TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding Title}" />
+                                <Run Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Token.Text.Dim}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </c:StillComboBox.ItemTemplate>
+                </c:StillComboBox>
+            </Grid>
+
+            <Grid ColumnDefinitions="104,*">
+                <TextBlock Margin="0,6,0,0">Open in</TextBlock>
+                <StackPanel Grid.Column="1" Spacing="8">
+                    <c:StillComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Destination}"
+                                     ItemTemplate="{StaticResource DestinationTemplate}" AutomationProperties.Name="Open in" />
+                    <CheckBox IsChecked="{Binding IsPrivate}" IsEnabled="{Binding CanBePrivate}">Private window</CheckBox>
+                </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="104,*">
+                <TextBlock Margin="0,6,0,0">Tracking</TextBlock>
+                <c:StillComboBox Grid.Column="1" ItemsSource="{Binding TrackingOptions}" SelectedIndex="{Binding TrackingIndex}"
+                                 AutomationProperties.Name="Tracking" />
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*,Auto,8,Auto">
+                <Button Classes="link danger" Margin="-4,0,0,0" IsVisible="{Binding CanDelete}" Command="{Binding DeleteCommand}">Delete rule</Button>
+                <Button Classes="plain" Grid.Column="2" IsCancel="True" Command="{Binding CancelCommand}">Cancel</Button>
+                <Button Classes="primary" Grid.Column="4" IsDefault="True" Command="{Binding SaveCommand}">Save rule</Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

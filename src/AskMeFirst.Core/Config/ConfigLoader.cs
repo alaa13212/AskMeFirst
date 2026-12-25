@@ -23,6 +23,10 @@ public static class ConfigLoader
         return Parse(fs);
     }
 
+    public static AppConfig LoadFromText(string json) =>
+        JsonSerializer.Deserialize(json, ConfigJsonContext.Default.AppConfig)
+        ?? throw new JsonException("The file is empty.");
+
     public static AppConfig LoadOrDefault(string? path)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path))
@@ -30,6 +34,30 @@ public static class ConfigLoader
             return LoadDefault();
         }
         return LoadFromFile(path);
+    }
+
+    public static void WriteAtomic(AppConfig config, string path)
+    {
+        string? dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        string tempPath = path + ".tmp";
+        using (FileStream fs = File.Create(tempPath))
+        {
+            JsonSerializer.Serialize(fs, config, ConfigJsonContext.Default.AppConfig);
+        }
+
+        if (File.Exists(path))
+        {
+            File.Replace(tempPath, path, destinationBackupFileName: null);
+        }
+        else
+        {
+            File.Move(tempPath, path);
+        }
     }
 
     private static AppConfig Parse(Stream stream)

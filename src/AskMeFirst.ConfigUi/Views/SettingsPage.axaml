@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+             xmlns:v="using:AskMeFirst.ConfigUi.Views"
+             x:Class="AskMeFirst.ConfigUi.Views.SettingsPage"
+             x:DataType="vm:SettingsPageViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="OnContent" Value="{x:Null}" />
+            <Setter Property="OffContent" Value="{x:Null}" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Margin" Value="12,-6,0,-6" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel Margin="10,8,18,18" Spacing="10">
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="heading">Default browser</TextBlock>
+                        <TextBlock Classes="small" Text="{Binding Window.DefaultBrowser.StatusText}"
+                                   Foreground="{DynamicResource Token.Success.Default}" IsVisible="{Binding Window.DefaultBrowser.IsActive}" />
+                        <TextBlock Classes="small dim" Text="{Binding Window.DefaultBrowser.StatusText}"
+                                   IsVisible="{Binding !Window.DefaultBrowser.IsActive}" />
+                    </StackPanel>
+                    <Button Classes="plain" Grid.Column="1" Content="Stop using it" IsVisible="{Binding Window.DefaultBrowser.IsActive}">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="10" MaxWidth="240">
+                                    <TextBlock TextWrapping="Wrap">Links stop coming here, and you choose another default browser. Your rules stay.</TextBlock>
+                                    <Button Classes="plain" Command="{Binding Window.DefaultBrowser.StopCommand}" Click="OnConfirmed">Stop using AskMeFirst</Button>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Classes="primary" Grid.Column="1" Content="{Binding Window.DefaultBrowser.SetupLabel}"
+                            IsVisible="{Binding !Window.DefaultBrowser.IsActive}" Command="{Binding Window.DefaultBrowser.UseCommand}" />
+                </Grid>
+            </Border>
+
+            <Border Classes="card" IsEnabled="{Binding Window.CanEdit}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="heading">Remove tracking from links</TextBlock>
+                        <WrapPanel>
+                            <TextBlock Classes="small dim" Text="{Binding TrackersText}" xml:space="preserve" />
+                            <Button Classes="link" Content="{Binding TrackersMore}" Command="{Binding ToggleTrackersCommand}"
+                                    IsVisible="{Binding HasBuiltInTrackers}" />
+                        </WrapPanel>
+                        <TextBlock Classes="small dim" Margin="0,4,0,0" Text="{Binding AllTrackers}" TextWrapping="Wrap"
+                                   IsVisible="{Binding AreTrackersExpanded}" />
+                        <v:ExtraItems DataContext="{Binding TrackingExtras}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding StripTracking}" AutomationProperties.Name="Remove tracking from links" />
+                </Grid>
+            </Border>
+
+            <Border Classes="card" IsEnabled="{Binding Window.CanEdit}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="heading">Show where short links lead</TextBlock>
+                        <WrapPanel>
+                            <TextBlock Classes="small dim" Text="{Binding ShortenersText}" />
+                            <Button Classes="link" Content="{Binding ShortenersMore}" Command="{Binding ToggleShortenersCommand}"
+                                    IsVisible="{Binding HasBuiltInShorteners}" />
+                            <TextBlock Classes="small dim" IsVisible="{Binding HasBuiltInShorteners}">, checked only when AskMeFirst asks</TextBlock>
+                        </WrapPanel>
+                        <TextBlock Classes="small dim" Margin="0,4,0,0" Text="{Binding AllShorteners}" TextWrapping="Wrap"
+                                   IsVisible="{Binding AreShortenersExpanded}" />
+                        <v:ExtraItems DataContext="{Binding ShortenerExtras}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Unshorten}" AutomationProperties.Name="Show where short links lead" />
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Classes="heading">Config file</TextBlock>
+                        <SelectableTextBlock FontSize="12" Foreground="{DynamicResource Token.Text.Dim}" Text="{Binding ConfigPath}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Classes="plain" Grid.Column="1" Command="{Binding Window.OpenConfigFileCommand}">Open file</Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

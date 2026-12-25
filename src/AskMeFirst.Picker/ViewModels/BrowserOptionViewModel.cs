@@ -13,13 +13,13 @@ public sealed class BrowserOptionViewModel : IDisposable
     private Bitmap? _overlayIcon;
     private bool _disposed;
 
-    public BrowserOptionViewModel(Browser browser, BrowserProfile? profile, int hotkey, IIconProvider icons)
+    public BrowserOptionViewModel(Browser browser, BrowserProfile? profile, int hotkey, IIconProvider icons, string? name = null)
     {
         Browser = browser;
         Profile = profile;
         Hotkey = hotkey;
 
-        PrimaryLabel = profile?.Name ?? browser.DisplayName;
+        PrimaryLabel = name ?? profile?.Name ?? browser.DisplayName;
         SubtitleLabel = profile is null ? "" : browser.DisplayName;
         IsSubtitleVisible = profile is not null;
 
@@ -37,6 +37,8 @@ public sealed class BrowserOptionViewModel : IDisposable
     public Browser Browser { get; }
 
     public BrowserProfile? Profile { get; }
+
+    public bool SupportsPrivate => Browser.LaunchStrategy.SupportsPrivate;
 
     public string PrimaryLabel { get; }
 

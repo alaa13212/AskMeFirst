@@ -12,9 +12,8 @@
   // Settings applied to every URL unless a rule overrides them.
   "settings": {
     "stripTracking": true,            // strip utm_/fbclid/etc from query strings
-    "unshorten": false,               // show resolved URL for known shorteners (picker only)
-    "inventoryCacheTtl": "1.00:00:00", // (unused for now — discovery cache invalidation is manual via `askmefirst refresh`)
-    "unshortenTimeout": "00:00:01"    // picker unshortener timeout
+    "unshorten": true,                // show where known short links lead (picker only)
+    "inventoryCacheTtl": "1.00:00:00" // re-scan installed browsers after this long
   },
 
   // Extra tracking parameters beyond the built-in ~20.
@@ -38,19 +37,24 @@
     }
   ],
 
-  // Browsers referenced from rules by id.
+  // Extra apps, or overrides for detected browsers. Detected browsers work without an entry.
   //   "executable": "auto" — resolved via OS discovery
   //   "executable": "/abs/path" — pinned to a specific install
   "browsers": [
     {
       "id": "chrome",
       "displayName": "Chrome",
-      "executable": "auto",
-      "profileId": "chrome-work-profile"
+      "executable": "auto"
     }
   ],
 
+  // Picker order, names and visibility. Browsers not listed here are shown last.
+  "picker": [
+    { "browser": "chrome", "profile": "Default", "name": "Work" }
+  ],
+
   // Routing rules. First match wins (sorted by priority, ties by array order).
+  // Links that match no rule open the picker.
   // See docs/rule-engine.md for the full predicate and action vocabulary.
   "rules": [
     {
@@ -62,14 +66,6 @@
       "then": {
         "browser": "chrome",
         "profileId": "chrome-work-profile"
-      }
-    },
-    {
-      "name": "Anything else: show the picker (catchall)",
-      "priority": 0,
-      "when": {},
-      "then": {
-        "browser": "chrome"
       }
     }
   ]

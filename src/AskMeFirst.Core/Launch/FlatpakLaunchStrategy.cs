@@ -14,8 +14,10 @@ public sealed class FlatpakLaunchStrategy : IBrowserLaunchStrategy
         _inner = inner;
     }
 
-    public string[] BuildArguments(Uri url, BrowserProfile? profile)
+    public bool SupportsPrivate => _inner.SupportsPrivate;
+
+    public string[] BuildArguments(Uri url, BrowserProfile? profile, bool isPrivate = false)
     {
-        return ["run", _appId, .. _inner.BuildArguments(url, profile)];
+        return ["run", _appId, .. _inner.BuildArguments(url, profile, isPrivate)];
     }
 }

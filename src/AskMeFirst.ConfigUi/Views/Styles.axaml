@@ -1,0 +1,207 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+        xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels">
+
+    <Styles.Resources>
+        <StreamGeometry x:Key="MoreIcon">M0,1.5 A1.5,1.5 0 1 1 3,1.5 A1.5,1.5 0 1 1 0,1.5 Z M5.5,1.5 A1.5,1.5 0 1 1 8.5,1.5 A1.5,1.5 0 1 1 5.5,1.5 Z M11,1.5 A1.5,1.5 0 1 1 14,1.5 A1.5,1.5 0 1 1 11,1.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="CloseIcon">M0,1 L1,0 L4.5,3.5 L8,0 L9,1 L5.5,4.5 L9,8 L8,9 L4.5,5.5 L1,9 L0,8 L3.5,4.5 Z</StreamGeometry>
+
+        <DataTemplate x:Key="DestinationTemplate" x:DataType="vm:Destination">
+            <Grid ColumnDefinitions="Auto,*">
+                <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="20" Height="20" Margin="0,0,8,0"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding Title}" />
+                    <Run Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Token.Text.Dim}" />
+                </TextBlock>
+            </Grid>
+        </DataTemplate>
+    </Styles.Resources>
+
+    <Style Selector="TextBlock.dim">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.Dim}" />
+    </Style>
+    <Style Selector="TextBlock.small">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.plain, TextBox, ComboBox">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Token.Border.Default}" />
+        <Setter Property="Background" Value="{DynamicResource Token.Surface.Card}" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource Token.Text.Primary}" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="Padding" Value="8,4,0,4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.plain">
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.primary">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="13,5" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.Default}" />
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.OnAccent}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.Default}" />
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.OnAccent}" />
+        <Setter Property="Opacity" Value="0.88" />
+    </Style>
+
+    <Style Selector="Button.link, Button.icon">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Accent.Default}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.SoftBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Token.Accent.Default}" />
+    </Style>
+    <Style Selector="Button.link.quiet">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.Dim}" />
+    </Style>
+    <Style Selector="Button.link.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.Dim}" />
+    </Style>
+    <Style Selector="Button.link.danger">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Danger.Default}" />
+    </Style>
+    <Style Selector="Button.link.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Danger.Default}" />
+    </Style>
+    <Style Selector="Button.icon">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.Dim}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon PathIcon">
+        <Setter Property="Width" Value="13" />
+        <Setter Property="Height" Value="13" />
+    </Style>
+
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource Token.Surface.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Token.Border.Default}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Border.strip">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.SoftBg}" />
+    </Style>
+    <Style Selector="Border.strip.warning">
+        <Setter Property="Background" Value="{DynamicResource Token.Warning.SoftBg}" />
+    </Style>
+    <Style Selector="Border.row">
+        <Setter Property="BorderBrush" Value="{DynamicResource Token.Border.Default}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Border.row.first">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.row.dragging">
+        <Setter Property="Background" Value="{DynamicResource Token.Surface.Elevated}" />
+    </Style>
+    <Style Selector="Border.row.hit">
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.SoftBg}" />
+    </Style>
+    <Style Selector="Border.row.passed">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Border.marker">
+        <Setter Property="Width" Value="3" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.Default}" />
+    </Style>
+
+    <Style Selector="c|ReorderGrip">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Border.Strong}" />
+        <Setter Property="Cursor" Value="SizeNorthSouth" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Margin" Value="-6,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="c|LinkTextBlock">
+        <Setter Property="RemovedBrush" Value="{DynamicResource Token.Text.Dim}" />
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="RadioButton.segment">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Segment" Background="Transparent" Padding="6,6" MinHeight="30">
+                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.segment:pointerover /template/ Border#PART_Segment">
+        <Setter Property="Background" Value="{DynamicResource Token.Surface.Elevated}" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked">
+        <Setter Property="Foreground" Value="{DynamicResource Token.Accent.Default}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked /template/ Border#PART_Segment">
+        <Setter Property="Background" Value="{DynamicResource Token.Accent.SoftBg}" />
+    </Style>
+
+    <Style Selector="ListBox.nav">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Token.Surface.Elevated}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Token.Surface.Elevated}" />
+        <Setter Property="Foreground" Value="{DynamicResource Token.Text.Primary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Token.Accent.Default}" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+    </Style>
+</Styles>

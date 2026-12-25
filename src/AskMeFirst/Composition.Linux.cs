@@ -17,13 +17,15 @@ internal static partial class Composition
     private static void AddLinux(IServiceCollection services)
     {
         services.AddSingleton<LinuxBrowserInventory>();
-        services.AddSingleton<IBrowserInventory>(sp => new CachingBrowserInventory(
+        services.AddSingleton(sp => new CachingBrowserInventory(
             sp.GetRequiredService<LinuxBrowserInventory>(),
             sp.GetRequiredService<IDiscoveryCache>()));
         services.AddSingleton<IUrlLauncher, LinuxUrlLauncher>();
         services.AddSingleton<IBrowserProfileDetector, LinuxBrowserProfileDetector>();
         services.AddSingleton<IConfigPathResolver, LinuxConfigPathResolver>();
         services.AddSingleton<IIconProvider, LinuxIconProvider>();
+        services.AddSingleton<ICursorLocator, LinuxCursorLocator>();
+        services.AddSingleton<ISourceApps, NullSourceApps>();
         services.AddSingleton<INotifier, LinuxNotifier>();
         services.AddSingleton<IDefaultBrowserRegistrar, LinuxDefaultBrowserRegistrar>();
         services.AddSingleton<IOsSettingsOpener, NullOsSettingsOpener>();

@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 
 [assembly: AvaloniaTestApplication(typeof(AskMeFirst.Picker.Tests.TestAppBuilder))]
 
@@ -18,10 +17,6 @@ public sealed class TestAppBuilder
             })
             .AfterSetup(_ =>
             {
-                if (Application.Current!.Styles.Count == 0)
-                {
-                    Application.Current.Styles.Add(new FluentTheme());
-                }
-                Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+                Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
             });
 }

@@ -16,15 +16,17 @@ internal static partial class Composition
     private static void AddWindows(IServiceCollection services)
     {
         services.AddSingleton<WindowsBrowserInventory>();
-        services.AddSingleton<IBrowserInventory>(sp => new CachingBrowserInventory(
+        services.AddSingleton(sp => new CachingBrowserInventory(
             sp.GetRequiredService<WindowsBrowserInventory>(),
             sp.GetRequiredService<IDiscoveryCache>()));
         services.AddSingleton<IUrlLauncher, WindowsUrlLauncher>();
         services.AddSingleton<IBrowserProfileDetector, WindowsBrowserProfileDetector>();
         services.AddSingleton<IConfigPathResolver, WindowsConfigPathResolver>();
         services.AddSingleton<IIconProvider, WindowsIconProvider>();
+        services.AddSingleton<ICursorLocator, WindowsCursorLocator>();
+        services.AddSingleton<ISourceApps, WindowsSourceApps>();
         services.AddSingleton<INotifier, WindowsNotifier>();
-        services.AddSingleton<IDefaultBrowserRegistrar, WindowsDefaultBrowserRegistrar>();
+        services.AddSingleton<IDefaultBrowserRegistrar>(_ => new WindowsDefaultBrowserRegistrar());
         services.AddSingleton<IOsSettingsOpener, WindowsOsSettingsOpener>();
     }
 #endif

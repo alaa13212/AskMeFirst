@@ -2,17 +2,17 @@
 
 Phased build plan. Each phase ships a working artifact you can use daily. No "v1 won't compile until phase 5."
 
-**Currently in: Phase 0 — Bootstrap.**
+**Currently in: finishing v1. Phases 0 to 7 are done; the first release is next.**
 
 ---
 
-## Phase 0 — Repo bootstrap (1 day) ← IN PROGRESS
+## Phase 0 — Repo bootstrap (1 day) ✅
 
 - [x] .NET 10 solution scaffolding (csproj, props, editorconfig, .gitignore)
-- [ ] CI workflow (build + test on all 3 OSes)
-- [ ] Native AOT publish working end-to-end
-- [ ] First binary published to GitHub Actions artifact
-- [ ] `askmefirst --version` prints version in < 100 ms on each OS
+- [x] CI workflow (build + test on all 3 OSes)
+- [x] Native AOT publish working end-to-end
+- [x] First binary published to GitHub Actions artifact
+- [x] `askmefirst --version` prints version in < 100 ms on each OS
 
 **Exit criteria**: `askmefirst --version` prints a version number on each OS in < 100 ms.
 
@@ -22,13 +22,13 @@ Phased build plan. Each phase ships a working artifact you can use daily. No "v1
 
 Goal: a working CLI that takes a URL and launches it in a hardcoded browser. No rules, no picker, no platform integration magic. Just the core data flow.
 
-- [ ] `Program.cs` + args parser
-- [ ] `UrlRouter` orchestrator (no rule engine yet — hardcoded decision)
-- [ ] `BrowserInventory` per platform (read installed browsers)
-- [ ] `Launcher` per platform (launch URL in browser)
-- [ ] Embedded default config
-- [ ] Basic logging
-- [ ] Split project into `Core` + `Platforms.*`
+- [x] `Program.cs` + args parser
+- [x] `UrlRouter` orchestrator (no rule engine yet — hardcoded decision)
+- [x] `BrowserInventory` per platform (read installed browsers)
+- [x] `Launcher` per platform (launch URL in browser)
+- [x] Embedded default config
+- [x] Basic logging
+- [x] Split project into `Core` + `Platforms.*`
 
 **Exit criteria**: `askmefirst https://example.com --browser chrome` opens Chrome with the URL on all 3 OSes in < 1 s.
 
@@ -36,10 +36,10 @@ Goal: a working CLI that takes a URL and launches it in a hardcoded browser. No 
 
 ## Phase 2 — Rule engine (1 week)
 
-- [ ] JSON config parser + validator
-- [ ] Rule evaluation with priority + predicates + actions
-- [ ] Tracking-param stripping (on by default)
-- [ ] Hand-rolled `Composition.cs` per platform
+- [x] JSON config parser + validator
+- [x] Rule evaluation with priority + predicates + actions
+- [x] Tracking-param stripping (on by default)
+- [x] Hand-rolled `Composition.cs` per platform
 
 **Exit criteria**: a config with 10 URL rules routes correctly via unit tests + manual checks on each OS.
 
@@ -47,22 +47,22 @@ Goal: a working CLI that takes a URL and launches it in a hardcoded browser. No 
 
 ## Phase 3 — Picker UI (1 week)
 
-**Status**: 🚧 Started 2026-06-28. Design locked via grill session. Vertical slice in progress.
+**Status**: ✅
 
 Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 
-- [ ] AskMeFirst.Picker project + Avalonia + CommunityToolkit.Mvvm packages
-- [ ] `RoutingOutcome.ShowPicker(PickerRequest)` variant + tests
-- [ ] `ProfileSpec.Pinned` field + picker filters to pinned-only
-- [ ] Picker window with two-panel layout (browser buttons + remember radios)
-- [ ] Keyboard navigation (Tab cycles, arrows within panel, 1-9 hotkeys, Enter commits, Esc cancels)
-- [ ] Live URL display with unshortener status (1s timeout, cancel on commit, silent fallback on error)
-- [ ] MVVM ViewModels (`PickerWindowViewModel`, `BrowserOptionViewModel`, `RememberOptionViewModel`)
-- [ ] Window position: primary-screen center
-- [ ] Modeless + always-on-top; X / Esc / Cancel all close without launching
-- [ ] Picker writes "remember" rules per `docs/rule-engine.md` table (URL radios)
-- [ ] Recent-picks JSONL append-only log
-- [ ] Post-commit browser-launch failure → OS notification (not silent)
+- [x] AskMeFirst.Picker project + Avalonia + CommunityToolkit.Mvvm packages
+- [x] `RoutingOutcome.ShowPicker(PickerRequest)` variant + tests
+- [x] `ProfileSpec.Pinned` field + picker filters to pinned-only
+- [x] Picker window with two-panel layout (browser buttons + remember radios)
+- [x] Keyboard navigation (Tab cycles, arrows within panel, 1-9 hotkeys, Enter commits, Esc cancels)
+- [x] Live URL display with unshortener status (1s timeout, cancel on commit, silent fallback on error)
+- [x] MVVM ViewModels (`PickerWindowViewModel`, `BrowserOptionViewModel`, `RememberOptionViewModel`)
+- [x] Window position: primary-screen center
+- [x] Modeless + always-on-top; X / Esc / Cancel all close without launching
+- [x] Picker writes "remember" rules per `docs/rule-engine.md` table (URL radios)
+- [x] Recent-picks JSONL append-only log
+- [x] Post-commit browser-launch failure → OS notification (not silent)
 
 **Exit criteria**: ambiguous URLs show the picker; selecting a browser opens it and remembers the choice via "remember" rules.
 
@@ -87,7 +87,7 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 - [x] Triggered only when picker would show + known shortener domain
 - [x] Live URL update in picker (1 s `WaitAsync`)
 - [ ] Per-rule `unshorten` toggle → deferred (Phase 2 already gates via `rules.json`)
-- [ ] Configurable shortener domain list (`UnshortenDomainsExtra` / `UnshortenDomainsOverride`) → deferred (schema already in `AppConfig`)
+- [x] Configurable shortener domain list (`UnshortenDomainsExtra` / `UnshortenDomainsOverride`) → deferred (schema already in `AppConfig`)
 
 **Exit criteria**: t.co / bit.ly links show resolved URL in picker as user decides. ✅ Shipped at `6841dd3 Phase 5: unshortener`.
 
@@ -96,12 +96,12 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 ## Phase 6 — Polish (1 week)
 
 - [x] `--bench` command with CI-enforced budgets (real bench, per-phase, 1000 iters, self-enforcing)
-- [ ] Browser profile auto-discovery (P2 implementation) → deferred to 6.1
+- [ ] Browser profile auto-discovery (P2 implementation) → deferred
 - [x] Inventory cache: persist discovered browsers + profiles beside `config.json`; manual `askmefirst refresh` for invalidation; user specs untouched (cache is lookup-only via `ExecutablePath`). Replaces the current "every CLI invocation re-discovers" pattern.
 - [ ] Embedded browser icons in picker → deferred to Phase 7 (alongside Management UI)
 - [x] User-facing README (rewritten, friend-first two-section)
 - [x] `samples/askmefirst.example.json` polished (minimal schema tour + `askmefirst init` seed)
-- [ ] Test coverage > 80 % → deferred to 6.1
+- [ ] Test coverage > 80 % → deferred
 
 **Exit criteria**: a friend can install and use AskMeFirst following only the README. No bugs filed in the first week of dogfooding.
 
@@ -109,15 +109,11 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 
 ## Phase 7 (optional) — Management UI (1-2 weeks)
 
-- [ ] `askmefirst config` opens a avaloniaui
-- [ ] Browse / edit / sort / pin browsers and profiles
-- [ ] Edit rule command and add custom
-- [ ] Test browsers (open https://example.com)
-- [ ] View / edit / sort rules + test (URL input → show matched rule)
-- [ ] Suggest rules based on usage (read `usage.jsonl`)
-- [ ] Configurable unshortener domains + tracking params in UI
+**Status**: ✅ Done. The first version edited settings the router never read, so it was replaced on 2026-12-25.
 
-**Exit criteria**: full config management without touching JSON files.
+- [x] Structure agreed: Rules, Browsers, History, Settings
+- [x] Visual design agreed
+- [x] Window built on the same routing code a real click uses
 
 ---
 
@@ -139,6 +135,7 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 - [ ] Linux: .deb + .rpm + AppImage
 - [ ] Package manager submissions: **winget, brew, apt** (per user direction)
 - [ ] `askmefirst update` command (opt-in check against GitHub Releases)
+- [ ] **Embedded browser icons in picker** — moved here from Phase 7 (MgmtUi shipped its own UI but the picker's `<Image>` slots need PNG/SVG bitmap assets baked into the AOT binary; embedding them is a packaging concern that lives alongside `dotnet publish` rather than the runtime UI work)
 
 ---
 

@@ -25,8 +25,8 @@ public sealed class AvaloniaScreenProvider : IScreenProvider
         List<ScreenBounds> all = [];
         foreach (Screen s in avaloniaScreens.All)
         {
-            PixelRect b = s.Bounds;
-            all.Add(new ScreenBounds(b.X, b.Y, b.Width, b.Height, s.IsPrimary));
+            PixelRect b = s.WorkingArea;
+            all.Add(new ScreenBounds(b.X, b.Y, b.Width, b.Height, s.IsPrimary, s.Scaling));
         }
         return new ScreenInfo(all);
     }

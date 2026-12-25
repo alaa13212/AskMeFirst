@@ -7,6 +7,7 @@ public enum RememberKind
     Once,
     AlwaysExactHost,
     AlwaysWildcardHost,
+    AlwaysFromApp,
 }
 
 public sealed partial class RememberOptionViewModel : ObservableObject

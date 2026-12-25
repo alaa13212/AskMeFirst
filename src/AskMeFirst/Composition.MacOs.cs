@@ -16,13 +16,15 @@ internal static partial class Composition
     private static void AddMacOs(IServiceCollection services)
     {
         services.AddSingleton<MacOsBrowserInventory>();
-        services.AddSingleton<IBrowserInventory>(sp => new CachingBrowserInventory(
+        services.AddSingleton(sp => new CachingBrowserInventory(
             sp.GetRequiredService<MacOsBrowserInventory>(),
             sp.GetRequiredService<IDiscoveryCache>()));
         services.AddSingleton<IUrlLauncher, MacOsUrlLauncher>();
         services.AddSingleton<IBrowserProfileDetector, MacOsBrowserProfileDetector>();
         services.AddSingleton<IConfigPathResolver, MacOsConfigPathResolver>();
         services.AddSingleton<IIconProvider, MacIconProvider>();
+        services.AddSingleton<ICursorLocator, MacOsCursorLocator>();
+        services.AddSingleton<ISourceApps, NullSourceApps>();
         services.AddSingleton<INotifier, MacNotifier>();
         services.AddSingleton<IDefaultBrowserRegistrar, MacOsDefaultBrowserRegistrar>();
         services.AddSingleton<IOsSettingsOpener, MacOsSettingsOpener>();

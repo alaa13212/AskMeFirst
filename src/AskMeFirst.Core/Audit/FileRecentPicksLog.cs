@@ -27,6 +27,37 @@ public sealed class FileRecentPicksLog(string configPath, ILogger logger) : IRec
             logger.LogWarn($"Failed to write recent-picks log: {ex.Message}");
         }
     }
+
+    public IReadOnlyList<RecentPickEntry> Read()
+    {
+        try
+        {
+            return File.Exists(FilePath)
+                ? [.. File.ReadLines(FilePath).Select(Parse).OfType<RecentPickEntry>().Reverse()]
+                : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarn($"Failed to read recent-picks log: {ex.Message}");
+            return [];
+        }
+    }
+
+    public void Clear() => File.Delete(FilePath);
+
+    private string FilePath => Path.Combine(Path.GetDirectoryName(configPath) ?? ".", FileName);
+
+    private static RecentPickEntry? Parse(string line)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(line, RecentPickJsonContext.Default.RecentPickEntry);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 }
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(RecentPickEntry))]

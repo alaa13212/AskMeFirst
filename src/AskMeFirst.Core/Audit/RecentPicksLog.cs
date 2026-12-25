@@ -5,11 +5,19 @@ public sealed record RecentPickEntry(
     Uri Url,
     string BrowserId,
     string? ProfileId,
-    bool RuleWritten);
+    bool RuleWritten,
+    string? FromApp = null);
 
 public interface IRecentPicksLog
 {
     void Append(RecentPickEntry entry);
+
+    /// <summary>Returns the recorded picks, newest first.</summary>
+    IReadOnlyList<RecentPickEntry> Read() => [];
+
+    void Clear()
+    {
+    }
 }
 
 public sealed class NoOpRecentPicksLog : IRecentPicksLog

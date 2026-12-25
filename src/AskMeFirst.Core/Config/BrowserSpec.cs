@@ -1,12 +1,10 @@
-﻿namespace AskMeFirst.Core.Config;
+namespace AskMeFirst.Core.Config;
 
 public sealed record BrowserSpec
 {
-    public string Id { get; init; } = "";
+    public string Id { get; set; } = "";
 
-    public string DisplayName { get; init; } = "";
+    public string DisplayName { get; set; } = "";
 
-    public string Executable { get; init; } = "auto";
-
-    public string? ProfileId { get; init; }
+    public string Executable { get; set; } = "auto";
 }

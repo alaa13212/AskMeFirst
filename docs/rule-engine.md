@@ -17,76 +17,60 @@ Comments (`//` and `/* */`) are accepted by the parser. The file extension stays
 ```jsonc
 {
   "settings": {
-    "DefaultBrowserId": null,
-    "StripTracking": true,
-    "Unshorten": false,
-    "InventoryCacheTtl": 24
+    "stripTracking": true,
+    "unshorten": true,
+    "inventoryCacheTtl": "1.00:00:00"
   },
 
-  "TrackingParamsExtra": ["si", "feature", "igshid"],
-  "TrackingParamsOverride": false,
+  "trackingParamsExtra": ["si", "igshid"],
+  "trackingParamsOverride": false,
 
-  "UnshortenDomainsExtra": ["myshortener.company.com"],
-  "Unshorten_domains_override": false,
+  "unshortenDomainsExtra": ["go.example.com"],
+  "unshortenDomainsOverride": false,
 
+  // Only needed for apps that are not detected, or to override a detected one.
   "browsers": [
-    {
-      "id": "chrome-personal",
-      "DisplayName": "Chrome (Personal)",
-      "executable": "auto",
-      "profile": "Default"
-    },
-    {
-      "id": "chrome-work",
-      "DisplayName": "Chrome (Work)",
-      "executable": "auto",
-      "profile": "Profile 1"
-    },
-    {
-      "id": "firefox-work",
-      "DisplayName": "Firefox (Work)",
-      "executable": "/Applications/Firefox Work.app/Contents/MacOS/firefox",
-      "profile": "work"
-    }
+    { "id": "nightly", "displayName": "Nightly", "executable": "/opt/nightly/firefox" }
+  ],
+
+  // Profiles that rules refer to. "directory" is the name shown by `askmefirst --list`.
+  "profiles": [
+    { "id": "chrome-work", "browserId": "chrome", "directory": "Profile 1" }
+  ],
+
+  // Order, names and visibility in the picker. Anything not listed comes after, visible.
+  "picker": [
+    { "browser": "chrome", "profile": "Profile 1", "name": "Work" },
+    { "browser": "edge", "profile": "Default", "hidden": true }
   ],
 
   "rules": [
     {
-      "name": "Work domains to Firefox Work profile",
-      "priority": 100,
-      "when": {
-        "UrlMatchesAny": ["*.atlassian.net", "*.github.com", "*.slack.com"]
-      },
-      "then": {
-        "browser": "firefox-work",
-        "StripTracking": true,
-        "Unshorten": false
-      }
-    },
-    {
-      "name": "YouTube always to personal Chrome",
-      "priority": 80,
-      "when": {
-        "UrlMatchesAny": ["youtube.com", "youtu.be"]
-      },
-      "then": {
-        "browser": "chrome-personal"
-      }
-    },
-    {
-      "name": "GitHub PRs to Chrome Work",
+      "name": "Pull requests",
       "priority": 90,
-      "when": {
-        "UrlRegex": "^https://github\\.com/[^/]+/[^/]+/pull/\\d+"
-      },
-      "then": {
-        "browser": "chrome-work",
-        "profile": "Work"
-      }
+      "when": { "urlRegex": "^https://github\\.com/[^/]+/[^/]+/pull/\\d+" },
+      "then": { "browser": "chrome", "profileId": "chrome-work" }
+    },
+    {
+      "name": "youtube.com",
+      "priority": 80,
+      "when": { "urlMatchesAny": ["*.youtube.com"] },
+      "then": { "browser": "firefox", "private": true, "stripTracking": false }
+    },
+    {
+      "name": "Links from Slack",
+      "priority": 70,
+      "when": { "fromApp": "slack" },
+      "then": { "browser": "chrome", "profileId": "chrome-work" }
     }
-  ]
+  ],
+
+  // Sites the window no longer suggests a rule for.
+  "dismissedSuggestions": ["example.com"]
 }
 ```
+
+Entries left out keep their defaults. Reordering rules in the window sets every priority to 0 and stores them in evaluation order.
 
 ## Rule evaluation
 
@@ -106,8 +90,11 @@ All predicates are optional. Omitted = match anything.
 | `UrlMatchesAll: [globs]` | URL host+path matches every glob | `["https://*", "*.amazon.com/*"]` |
 | `UrlRegex: "..."` | URL matches a regex | `"^https://github\\.com/[^/]+/[^/]+/issues/\\d+"` |
 | `SchemeIn: [list]` | URL scheme is in the list | `["https"]` |
+| `fromApp: "..."` | the link was clicked in this app (Windows only) | `"slack"` |
 
-**Globs** use `*` for one segment and `**` across dots or path separators. Patterns match against the URL's host + path.
+`fromApp` is the program's file name, ignoring case and `.exe`. AskMeFirst takes the app that started it, or the active window's app when that app has closed or a Windows component started it. When the app is unknown, and always on macOS and Linux, rules with `fromApp` are skipped.
+
+**Globs** use `*` for one segment and `**` across dots or path separators. A leading `*.` matches the site itself and any subdomain. Patterns match against the URL's host + path.
 
 ## Actions
 
@@ -116,10 +103,9 @@ All actions are optional. Omitted = use sensible default.
 | Action | Effect | Default |
 |---|---|---|
 | `browser: <id>` | which browser to use | required |
-| `profile: <name>` | which browser profile | browser's default profile |
+| `profileId: <id>` | which browser profile | browser's default profile |
 | `private: bool` | open in private/incognito | `false` |
 | `StripTracking: bool` | override `settings.StripTracking` | inherited |
-| `Unshorten: bool` | override `settings.Unshorten` | inherited |
 
 ## Built-in tracking parameter list
 
@@ -151,13 +137,16 @@ When the user picks a browser in the picker with a non-default remember option, 
 |---|---|
 | `Just this once` | no rule |
 | `Always company.atlassian.net` | `UrlMatchesAny: ["company.atlassian.net"]` |
-| `Always *.atlassian.net` | `UrlMatchesAny: ["*.atlassian.net"]` |
+| `Always atlassian.net and its subdomains` | `UrlMatchesAny: ["*.atlassian.net"]` |
+| `Always from Slack` (when the app is known) | `fromApp: "slack"` |
 
-Generated rules get `priority: 50` and `origin: "remember"`.
+Rules for one app are added ahead of rules for any app.
+
+Generated rules get `priority: 50` and `origin: "remember"`. The chosen profile is declared under `profiles` and referenced by `profileId`. Remembering the same site again replaces the earlier rule.
 
 ```jsonc
 {
-  "name": "Remembered: * *.atlassian.net",
+  "name": "*.atlassian.net",
   "priority": 50,
   "origin": "remember",
   "when": { "UrlMatchesAny": ["*.atlassian.net"] },
@@ -175,17 +164,15 @@ Generated rules get `priority: 50` and `origin: "remember"`.
 
 ## Validation
 
-Config is validated at load. Errors include file path and a clear message:
+Config is validated at load.
 
-```
-config.json:42 - unknown browser id 'firefox_wok'
-config.json:58 - UrlRegex 'invalid[' has parse error: unterminated character class
-```
-
-On invalid config, router mode falls back to embedded defaults and logs a warning. Picker mode shows a notification.
+- Unreadable JSON: a message names the file and the error, and links use the picker until it is fixed.
+- Duplicate or undeclared profile ids: the embedded default config is used and the errors are logged.
+- Invalid `UrlRegex`: only that rule is skipped, with a warning.
+- A rule whose browser is no longer installed: the picker opens instead.
 
 ## Re-evaluation
 
 v1: config is re-read on every CLI invocation. mtime check is <1 ms.
 
-Phase 7+ management UI can hot-reload via filesystem watcher.
+The config window reads the file again whenever it is activated.

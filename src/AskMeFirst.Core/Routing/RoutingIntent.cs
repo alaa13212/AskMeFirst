@@ -5,4 +5,5 @@ public sealed record RoutingIntent(
     string? ProfileId,
     bool? StripTrackingOverride,
     RoutingExitCode NotFoundExitCode,
-    string NotFoundMessagePrefix);
+    string NotFoundMessagePrefix,
+    bool Private = false);

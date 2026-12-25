@@ -52,10 +52,10 @@ public class JsonConfigWriterTests : IDisposable
 
         AppConfig loaded = ConfigLoader.LoadFromFile(_configPath);
         Assert.Equal(2, loaded.Rules.Count);
-        Assert.Equal("Existing user rule", loaded.Rules[0].Name);
-        Assert.Equal("user", loaded.Rules[0].Origin);
-        Assert.Equal("Picked Slack", loaded.Rules[1].Name);
-        Assert.Equal("remember", loaded.Rules[1].Origin);
+        Assert.Equal("Picked Slack", loaded.Rules[0].Name);
+        Assert.Equal("remember", loaded.Rules[0].Origin);
+        Assert.Equal("Existing user rule", loaded.Rules[1].Name);
+        Assert.Equal("user", loaded.Rules[1].Origin);
         Assert.False(loaded.Settings.StripTracking);
     }
 
@@ -89,6 +89,44 @@ public class JsonConfigWriterTests : IDisposable
         Assert.DoesNotContain("//", content);
         Assert.DoesNotContain(".tmp", _configPath);
     }
+
+    [Fact]
+    public void AppendRule_WithProfile_DeclaresItOnce_AndConfigStaysValid()
+    {
+        JsonConfigWriter writer = new(_configPath, _logger);
+        ProfileSpec work = new() { Id = "chrome-work", BrowserId = "chrome", Directory = "Profile 6", Name = "Work" };
+        ProfileSpec otherWork = work with { Directory = "Profile 8" };
+
+        writer.AppendRule(RememberRule("a.com"), work);
+        writer.AppendRule(RememberRule("b.com"), work);
+        writer.AppendRule(RememberRule("c.com"), otherWork);
+
+        AppConfig loaded = ConfigLoader.LoadFromFile(_configPath);
+        Assert.Equal(["chrome-work", "chrome-work-2"], loaded.Profiles.Select(p => p.Id));
+        Assert.Equal(["chrome-work", "chrome-work", "chrome-work-2"], loaded.Rules.Select(r => r.Then.ProfileId));
+        Assert.True(ConfigValidator.Validate(loaded, _logger));
+    }
+
+    [Fact]
+    public void AppendRule_RememberedAgain_ReplacesEarlierChoice()
+    {
+        JsonConfigWriter writer = new(_configPath, _logger);
+
+        writer.AppendRule(RememberRule("a.com", "firefox"));
+        writer.AppendRule(RememberRule("a.com", "chrome"));
+
+        AppConfig loaded = ConfigLoader.LoadFromFile(_configPath);
+        Assert.Equal("chrome", Assert.Single(loaded.Rules).Then.Browser);
+    }
+
+    private static Rule RememberRule(string site, string browser = "chrome") => new()
+    {
+        Name = site,
+        Priority = 50,
+        When = new RuleWhen { UrlMatchesAny = [site] },
+        Then = new RuleThen { Browser = browser },
+        Origin = "remember",
+    };
 
     private void ConfigLoaderLoadAndWrite(AppConfig seed)
     {

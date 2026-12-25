@@ -11,7 +11,7 @@ Tagline / philosophy: *"Ask me first, then remember forever."* The picker is the
 ## Tech stack (locked)
 
 - **Language**: C# on .NET 10 LTS
-- **Distribution**: Native AOT, single self-contained binary per RID (~1.4 MB)
+- **Distribution**: Native AOT, self-contained native build per RID (about 24 MB, plus native graphics libraries)
 - **Config format**: JSON with comment-tolerant parser (`System.Text.Json` + `JsonCommentHandling.Skip`)
 - **GUI** (Phase 3+): Avalonia, single-screen centered modal
 - **DI**: `Microsoft.Extensions.DependencyInjection` (`ServiceCollection`) — see decision log entry #84 for rationale
@@ -33,8 +33,12 @@ AskMeFirst/
 ├── .editorconfig  .gitattributes  .gitignore
 ├── AskMeFirst.slnx
 ├── samples/askmefirst.example.json
-├── src/AskMeFirst/                    ← CLI binary (Phase 0 single project)
-├── tests/AskMeFirst.Tests/            ← xUnit
+├── src/AskMeFirst/                    ← CLI binary and composition root
+├── src/AskMeFirst.Core/               ← domain logic
+├── src/AskMeFirst.Picker/             ← Avalonia picker, shared theme
+├── src/AskMeFirst.ConfigUi/           ← Avalonia config window
+├── src/AskMeFirst.Platforms.*/        ← per-OS integration
+├── tests/                             ← xUnit (Core.Tests, Picker.Tests, ConfigUi.Tests)
 ├── docs/                              ← planning docs + HANDOFF.md
 │   ├── HANDOFF.md                     ← read first on session start
 │   ├── decisions-log.md               ← 25 locked decisions
@@ -58,7 +62,7 @@ dotnet build
 dotnet test
 
 # Native AOT publish (single self-contained binary per RID)
-dotnet publish src/AskMeFirst -c Release -r <RID> -p:PublishProfile=Aot
+dotnet publish src/AskMeFirst -c Release -r <RID> --self-contained -p:PublishAot=true -o publish/<RID>
 
 # Test the AOT binary
 ./publish/<RID>/askmefirst.exe --version    # Windows
@@ -79,16 +83,10 @@ Per [`docs/roadmap.md`](./docs/roadmap.md):
 
 | Phase | Status | Target |
 |---|---|---|
-| 0 — Bootstrap | ✅ Done | Build, test, AOT publish |
-| 1 — MVP router | ⏭ Next | CLI takes URL, launches in hardcoded browser |
-| 2 — Rule engine | 📋 Planned | JSON config + predicates + actions |
-| 3 — Picker UI | 📋 Planned | Avalonia, two-panel layout |
-| 4 — OS integration | 📋 Planned | Register as default on Win/Mac/Linux |
-| 5 — Link processing | 📋 Planned | Async unshortener + tracking strip |
-| 6 — Polish | 📋 Planned | Bench command, README, examples |
-| 7 — Management UI | 📋 Optional | `askmefirst config` webview |
-| 8 — Daemon | 📋 Optional | System tray, hot-reload |
-| 9 — Installers | 📋 Optional | MSI / .pkg / .deb / AppImage + winget / brew / apt |
+| 0 to 6 | ✅ Done | CLI, rules, picker, OS registration, link processing, polish |
+| 7 — Config window | ✅ Done | Rules, Browsers, History, Settings |
+| 8 — Daemon | 📋 Not in v1 | Conflicts with the "no daemon" decision |
+| 9 — Installers | 📋 Partly | GitHub Releases on version tags; package managers later |
 
 ## On "handoff"
 

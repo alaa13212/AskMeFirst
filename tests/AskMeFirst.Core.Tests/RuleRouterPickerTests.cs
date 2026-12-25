@@ -113,15 +113,30 @@ public class RuleRouterPickerTests
         Assert.Contains(logger.Infos, m => m.Contains("cancelled"));
     }
 
+    [Fact]
+    public void RuleBrowserMissing_AsksInsteadOfDroppingTheLink()
+    {
+        FakeInventory inv = new() { Browsers = { TestBrowser.Make("chrome", "Chrome", "/chrome") } };
+        RecordingPickerLauncher picker = new();
+        AppConfig config = TestConfig.WithRules(new Rule { Then = new RuleThen { Browser = "uninstalled" } });
+        RuleRouter router = BuildRouter(
+            inv, new FakeLauncher(), new FakeProfileDetector(), picker, new FakeLogger(), usePickerAsCatchAll: true, config);
+
+        router.Route(new Uri("https://example.com"), null, null);
+
+        Assert.Single(picker.Requests);
+    }
+
     private static RuleRouter BuildRouter(
         FakeInventory inv,
         FakeLauncher launcher,
         FakeProfileDetector profiles,
         IPickerLauncher picker,
         FakeLogger logger,
-        bool usePickerAsCatchAll)
+        bool usePickerAsCatchAll,
+        AppConfig? config = null)
     {
-        AppConfig empty = new() { Rules = [] };
+        AppConfig empty = config ?? new() { Rules = [] };
         PredicateEvaluator evaluator = TestEvaluator.Default();
         IReadOnlyList<ITargetResolver> resolvers = TestResolvers.For(empty, evaluator);
         ProfileResolver profileResolver = new(profiles, empty.Profiles, logger);
@@ -130,16 +145,14 @@ public class RuleRouterPickerTests
         return new RuleRouter(
             resolvers,
             executor,
-            inv,
             picker,
             usePickerAsCatchAll,
-            empty.Profiles,
-            profiles,
+            new PickerRequestBuilder(inv, profiles, empty.Picker, stripper, new FakeUnshortenTaskBuilder()),
             launcher,
             logger,
             new NullNotifier(),
             new FixedTimeProvider(new DateTimeOffset(2026, 6, 1, 10, 0, 0, TimeSpan.Zero)),
-            new FakeUnshortenTaskBuilder());
+            new NullSourceApps());
     }
 
     private sealed class BrowserLaunchingPickerLauncher(Browser browser) : IPickerLauncher

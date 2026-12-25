@@ -27,16 +27,8 @@ public sealed class PickCommand : ICommand
         }
 
         ILogger logger = ctx.Resolve<ILogger>();
-        IBrowserInventory inventory = ctx.Resolve<IBrowserInventory>();
-        IBrowserProfileDetector profiles = ctx.Resolve<IBrowserProfileDetector>();
         IPickerLauncher pickerLauncher = ctx.Resolve<IPickerLauncher>();
-        IUnshortenTaskBuilder unshortenTasks = ctx.Resolve<IUnshortenTaskBuilder>();
-
-        IReadOnlyList<PickerBrowserOption> options = PickerOptions.Build(inventory.Discover(), profiles);
-        PickerRequest request = new(
-            OriginalUrl: url,
-            UnshortenTask: unshortenTasks.Build(url),
-            AvailableBrowsers: options);
+        PickerRequest request = ctx.Resolve<PickerRequestBuilder>().Build(url, ctx.Resolve<ISourceApps>().FindOpener());
 
         logger.LogInfo($"Opening picker for {url}");
         PickerResult result = pickerLauncher.Show(request);
@@ -64,7 +56,7 @@ public sealed class PickCommand : ICommand
             logger.LogError($"Browser launch failed: {ex.Message}");
             notifier.Show(
                 title: "Couldn't open browser",
-                message: $"Couldn't open {launched.Browser.DisplayName} for {launched.Url}. The URL is in your recent picks; try again.");
+                message: $"Couldn't open {launched.Browser.DisplayName} for {launched.Url}. Try the link again.");
             return Task.FromResult((int)RoutingExitCode.BrowserNotFound);
         }
     }

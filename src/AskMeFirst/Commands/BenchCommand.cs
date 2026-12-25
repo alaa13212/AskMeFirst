@@ -140,16 +140,14 @@ public sealed class BenchCommand : ICommand
         return new RuleRouter(
             resolvers,
             executor,
-            inventory,
             new NoOpPickerLauncher(logger),
             usePickerAsCatchAll: false,
-            profileSpecs: config.Profiles,
-            new NoProfilesDetector(),
+            pickerRequests: new PickerRequestBuilder(inventory, new NoProfilesDetector(), config.Picker, stripper, unshorten),
             new BenchLauncher(),
             logger,
             new NullNotifier(),
             TimeProvider.System,
-            unshorten);
+            new NullSourceApps());
     }
 
     private sealed class BenchInventory : IBrowserInventory

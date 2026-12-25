@@ -177,6 +177,68 @@ public class PickerWindowRenderTests
         Assert.True(closed, "Window should close after hotkey commit.");
     }
 
+    [AvaloniaTheory]
+    [InlineData(Key.D2)]
+    [InlineData(Key.NumPad2)]
+    public void Window_PressingCtrlAndNumber_OpensPrivateWindow(Key key)
+    {
+        PickerRequest request = MakeRequest(
+            "https://example.com",
+            browsers: [MakeBrowser("chrome", "Chrome"), MakeBrowser("firefox", "Firefox")]);
+        using PickerWindowViewModel vm = new(request, new NullLogger());
+        Window window = new PickerWindow(vm);
+        window.Show();
+        PumpLayout(window);
+
+        window.KeyPress(key, RawInputModifiers.Control, PhysicalKey.None, null);
+        PumpLayout(window);
+
+        Launched launched = Assert.IsType<Launched>(vm.Result);
+        Assert.Equal("firefox", launched.Browser.Id);
+        Assert.True(launched.Browser.Private);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.None, false)]
+    [InlineData(RawInputModifiers.Control, true)]
+    public void Window_EnterAndClick_FollowTheCtrlKey(RawInputModifiers modifiers, bool isPrivate)
+    {
+        using PickerWindowViewModel byEnter = new(MakeRequest("https://example.com"), new NullLogger());
+        Window enterWindow = new PickerWindow(byEnter);
+        enterWindow.Show();
+        PumpLayout(enterWindow);
+        enterWindow.KeyPress(Key.Enter, modifiers, PhysicalKey.Enter, null);
+        PumpLayout(enterWindow);
+
+        using PickerWindowViewModel byClick = new(MakeRequest("https://example.com"), new NullLogger());
+        Window clickWindow = new PickerWindow(byClick);
+        clickWindow.Show();
+        PumpLayout(clickWindow);
+        Button button = FindBrowserButtons(clickWindow)[0];
+        Point center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), clickWindow)!.Value;
+        clickWindow.MouseDown(center, MouseButton.Left, modifiers);
+        clickWindow.MouseUp(center, MouseButton.Left, modifiers);
+        PumpLayout(clickWindow);
+
+        Assert.Equal(isPrivate, Assert.IsType<Launched>(byEnter.Result).Browser.Private);
+        Assert.Equal(isPrivate, Assert.IsType<Launched>(byClick.Result).Browser.Private);
+    }
+
+    [AvaloniaFact]
+    public void Window_PressingAltAndNumber_DoesNothing()
+    {
+        using PickerWindowViewModel vm = new(MakeRequest("https://example.com"), new NullLogger());
+        Window window = new PickerWindow(vm);
+        window.Show();
+        PumpLayout(window);
+
+        window.KeyPress(Key.D1, RawInputModifiers.Alt, PhysicalKey.Digit1, null);
+        PumpLayout(window);
+
+        Assert.IsType<Cancelled>(vm.Result);
+        Assert.Equal(PickerStatus.Ready, vm.Status);
+    }
+
     [AvaloniaFact]
     public void Window_PressingEscape_Cancels()
     {
@@ -388,7 +450,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_WithAllItems()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         PickerRequest request = MakeRequest(
@@ -404,7 +466,7 @@ public class PickerWindowRenderTests
         Window window = new PickerWindow(vm)
         {
             Width = 720,
-            Height = 440,
+            Height = 472,
         };
 
         window.Show();
@@ -412,7 +474,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -424,7 +486,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_WithProfilesPerBrowser()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-profiles.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-profiles.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         Browser chrome = MakeBrowser("chrome", "Chrome");
@@ -450,7 +512,7 @@ public class PickerWindowRenderTests
         Window window = new PickerWindow(vm)
         {
             Width = 720,
-            Height = 440,
+            Height = 472,
         };
 
         window.Show();
@@ -458,7 +520,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -468,7 +530,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_FocusedButtonVisible()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-focus.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-focus.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         Browser chrome = MakeBrowser("chrome", "Chrome");
@@ -493,7 +555,7 @@ public class PickerWindowRenderTests
         Window window = new PickerWindow(vm)
         {
             Width = 720,
-            Height = 440,
+            Height = 472,
         };
 
         window.Show();
@@ -507,7 +569,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -822,7 +884,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_FocusedRadioHighlightVisible()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-radio-focus.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-radio-focus.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         PickerRequest request = MakeRequest("https://example.com");
@@ -830,7 +892,7 @@ public class PickerWindowRenderTests
         Window window = new PickerWindow(vm)
         {
             Width = 720,
-            Height = 440,
+            Height = 472,
         };
 
         window.Show();
@@ -844,7 +906,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -864,7 +926,7 @@ public class PickerWindowRenderTests
     [Trait(TestCategories.Name, TestCategories.ReleaseVisual)]
     public void Window_RendersScreenshot_WithRealBrowserIcons()
     {
-        string screenshotPath = @"C:\Users\Ali\.mavis\cache\askmefirst-picker-icons.png";
+        string screenshotPath = Path.Combine(Path.GetTempPath(), "askmefirst-render", "askmefirst-picker-icons.png");
         Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
 
         string chromeRoot = Path.Combine(
@@ -906,7 +968,7 @@ public class PickerWindowRenderTests
         Window window = new PickerWindow(vm)
         {
             Width = 720,
-            Height = 440,
+            Height = 472,
         };
 
         window.Show();
@@ -914,7 +976,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+             x:Class="AskMeFirst.ConfigUi.Views.BrowsersPage"
+             x:DataType="vm:BrowsersPageViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="10,8,18,18" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto,8,Auto">
+                <TextBlock Classes="heading" VerticalAlignment="Center">Shown when AskMeFirst asks</TextBlock>
+                <Button Classes="plain" Grid.Column="1" Command="{Binding ScanAgainCommand}">Scan again</Button>
+                <Button Classes="plain" Grid.Column="3" Click="OnAddApp">Add app…</Button>
+            </Grid>
+
+            <TextBlock Classes="dim" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap">No browsers were found. Add one with “Add app…”.</TextBlock>
+
+            <Border Classes="card" ClipToBounds="True" IsVisible="{Binding !IsEmpty}">
+                <ItemsControl Name="BrowserList" ItemsSource="{Binding Rows}" Margin="0,-1,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BrowserRowViewModel">
+                            <Border Classes="row" Classes.dragging="{Binding IsDragging}">
+                                <Grid ColumnDefinitions="22,30,34,*,Auto,38">
+                                    <c:ReorderGrip />
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsShown}" IsEnabled="{Binding CanToggle}" MinWidth="0"
+                                              AutomationProperties.Name="{Binding Destination.Title}" />
+                                    <Image Grid.Column="2" Source="{Binding Destination.Icon}" Width="24" Height="24" HorizontalAlignment="Left"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                    <TextBlock Grid.Column="3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Classes.dim="{Binding !IsShown}" IsVisible="{Binding !IsRenaming}">
+                                        <Run Text="{Binding Destination.Title}" />
+                                        <Run Text="{Binding Destination.Subtitle}" FontSize="12" Foreground="{DynamicResource Token.Text.Dim}" />
+                                    </TextBlock>
+                                    <TextBox Grid.Column="3" Text="{Binding NewName}" IsVisible="{Binding IsRenaming}" Margin="0,0,10,0"
+                                             MinHeight="30" Padding="8,4" AttachedToVisualTree="OnNameBoxAttached" LostFocus="OnNameBoxLostFocus"
+                                             AutomationProperties.Name="Name">
+                                        <TextBox.KeyBindings>
+                                            <KeyBinding Gesture="Enter" Command="{Binding ConfirmRenameCommand}" />
+                                            <KeyBinding Gesture="Escape" Command="{Binding CancelRenameCommand}" />
+                                        </TextBox.KeyBindings>
+                                    </TextBox>
+                                    <Border Grid.Column="4" IsVisible="{Binding HasHotkey}" Width="20" Height="20" CornerRadius="4"
+                                            BorderThickness="1" BorderBrush="{DynamicResource Token.Border.Default}"
+                                            ToolTip.Tip="Press this key when AskMeFirst asks">
+                                        <TextBlock Classes="dim small" Text="{Binding Hotkey}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Button Classes="icon" Grid.Column="5" HorizontalAlignment="Right" AutomationProperties.Name="More">
+                                        <PathIcon Data="{StaticResource MoreIcon}" />
+                                        <Button.Flyout>
+                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                <MenuItem Header="Rename" Command="{Binding RenameCommand}" />
+                                                <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" />
+                                                <MenuItem Header="Move down" Command="{Binding MoveDownCommand}" />
+                                                <Separator IsVisible="{Binding IsAdded}" />
+                                                <MenuItem Header="Remove" Command="{Binding RemoveCommand}" IsVisible="{Binding IsAdded}" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

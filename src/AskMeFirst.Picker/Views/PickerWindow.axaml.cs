@@ -11,10 +11,15 @@ public sealed partial class PickerWindow : Window
 {
     private int _browserCursor;
     private int _rememberCursor;
+    private KeyModifiers _modifiers;
 
     public PickerWindow()
     {
         Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this);
+        AddHandler(KeyDownEvent, (_, e) => _modifiers = e.KeyModifiers, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, (_, e) => _modifiers = e.KeyModifiers, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, (_, e) => _modifiers = e.KeyModifiers, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, (_, e) => _modifiers = e.KeyModifiers, RoutingStrategies.Tunnel);
         KeyDown += OnKeyDown;
         Opened += OnOpened;
     }
@@ -74,9 +79,22 @@ public sealed partial class PickerWindow : Window
             if (idx >= 0)
             {
                 vm.SelectedBrowserIndex = idx;
-                vm.CommitCommand.Execute(null);
+                Commit(vm);
             }
             e.Handled = true;
+        }
+    }
+
+    /// <summary>Opens the selected browser, in a private window while Ctrl is held.</summary>
+    private void Commit(PickerWindowViewModel vm)
+    {
+        if (_modifiers.HasFlag(KeyModifiers.Control))
+        {
+            vm.CommitPrivateCommand.Execute(null);
+        }
+        else
+        {
+            vm.CommitCommand.Execute(null);
         }
     }
 
@@ -87,24 +105,29 @@ public sealed partial class PickerWindow : Window
             return;
         }
 
+        if ((e.KeyModifiers & (KeyModifiers.Alt | KeyModifiers.Meta)) != 0)
+        {
+            return;
+        }
+
         int? hotkeyIndex = e.Key switch
         {
-            Key.D1 => 0,
-            Key.D2 => 1,
-            Key.D3 => 2,
-            Key.D4 => 3,
-            Key.D5 => 4,
-            Key.D6 => 5,
-            Key.D7 => 6,
-            Key.D8 => 7,
-            Key.D9 => 8,
+            Key.D1 or Key.NumPad1 => 0,
+            Key.D2 or Key.NumPad2 => 1,
+            Key.D3 or Key.NumPad3 => 2,
+            Key.D4 or Key.NumPad4 => 3,
+            Key.D5 or Key.NumPad5 => 4,
+            Key.D6 or Key.NumPad6 => 5,
+            Key.D7 or Key.NumPad7 => 6,
+            Key.D8 or Key.NumPad8 => 7,
+            Key.D9 or Key.NumPad9 => 8,
             _ => null,
         };
 
         if (hotkeyIndex is int idx && idx < vm.BrowserOptions.Count)
         {
             vm.SelectedBrowserIndex = idx;
-            vm.CommitCommand.Execute(null);
+            Commit(vm);
             e.Handled = true;
             return;
         }
@@ -143,7 +166,7 @@ public sealed partial class PickerWindow : Window
         {
             if (vm.CommitCommand.CanExecute(null))
             {
-                vm.CommitCommand.Execute(null);
+                Commit(vm);
             }
             e.Handled = true;
             return;

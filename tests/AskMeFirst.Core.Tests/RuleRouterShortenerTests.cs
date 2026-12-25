@@ -124,16 +124,14 @@ public class RuleRouterShortenerTests
         return new RuleRouter(
             resolvers,
             executor,
-            inv,
             picker,
             usePickerAsCatchAll: true,
-            appConfig.Profiles,
-            profiles,
+            new PickerRequestBuilder(inv, profiles, appConfig.Picker, stripper, unshortenTasks),
             launcher,
             logger,
             new NullNotifier(),
             new FixedTimeProvider(Monday10amUtc),
-            unshortenTasks);
+            new NullSourceApps());
     }
 
     private sealed class RecordingPickerLauncher : IPickerLauncher

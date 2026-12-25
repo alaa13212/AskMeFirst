@@ -10,6 +10,7 @@ public static class RoutingDefaults
         new UrlMatchesAllMatcher(),
         new UrlRegexMatcher(),
         new SchemeInMatcher(),
+        new FromAppMatcher(),
     ];
 
     public static IReadOnlyList<ITargetResolver> Resolvers(AppConfig appConfig, PredicateEvaluator evaluator) =>

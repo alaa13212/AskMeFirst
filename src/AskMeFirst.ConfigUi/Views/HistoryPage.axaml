@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+             x:Class="AskMeFirst.ConfigUi.Views.HistoryPage"
+             x:DataType="vm:HistoryPageViewModel">
+    <DockPanel Margin="10,8,18,0">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,8,Auto" Margin="0,0,0,12">
+            <TextBox Text="{Binding Search}" PlaceholderText="Search links" AutomationProperties.Name="Search links" />
+            <Button Classes="plain" Grid.Column="2" Content="Clear history" IsEnabled="{Binding HasHistory}">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Spacing="10" MaxWidth="240">
+                            <TextBlock TextWrapping="Wrap">This deletes the list of links for good. Your rules stay.</TextBlock>
+                            <Button Name="ConfirmClear" Classes="plain" Command="{Binding ClearCommand}" Click="OnConfirmed">Delete history</Button>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+
+        <StackPanel DockPanel.Dock="Top" Margin="20,34" Spacing="4" IsVisible="{Binding !HasRows}">
+            <TextBlock Classes="heading" Text="{Binding EmptyTitle}" HorizontalAlignment="Center" />
+            <TextBlock Classes="dim" TextAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding !HasHistory}">Links you were asked about show up here.</TextBlock>
+        </StackPanel>
+
+        <ScrollViewer IsVisible="{Binding HasRows}">
+            <Border Classes="card" ClipToBounds="True" Margin="0,0,0,18" VerticalAlignment="Top">
+                <ItemsControl Name="HistoryList" ItemsSource="{Binding Rows}" Margin="0,-1,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HistoryRowViewModel">
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,150,92">
+                                    <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Link}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Link}" />
+                                        <TextBlock Classes="dim small" Text="{Binding Origin}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <ContentControl Grid.Column="1" Content="{Binding Destination}" VerticalAlignment="Center"
+                                                    ContentTemplate="{StaticResource DestinationTemplate}" />
+                                    <Button Classes="link" Grid.Column="2" IsVisible="{Binding CanMakeRule}" IsEnabled="{Binding $parent[ItemsControl].((vm:HistoryPageViewModel)DataContext).Window.CanEdit}"
+                                            Command="{Binding MakeRuleCommand}">Make a rule</Button>
+                                    <TextBlock Classes="dim" Grid.Column="2" Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasRule}">Has a rule</TextBlock>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

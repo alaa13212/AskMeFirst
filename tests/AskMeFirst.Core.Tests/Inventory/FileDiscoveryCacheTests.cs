@@ -28,6 +28,22 @@ public class FileDiscoveryCacheTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(23, true)]
+    [InlineData(25, false)]
+    public void TryRead_HonorsMaxAge(int ageHours, bool expectHit)
+    {
+        string path = Path.Combine(tempDir, "aged.json");
+        DateTimeOffset written = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        new FileDiscoveryCache(path, new FakeLogger(), timeProvider: new FixedTimeProvider(written))
+            .Write([TestBrowser.Make("chrome", "Chrome", "/chrome")]);
+
+        FileDiscoveryCache sut = new(
+            path, new FakeLogger(), TimeSpan.FromHours(24), new FixedTimeProvider(written.AddHours(ageHours)));
+
+        Assert.Equal(expectHit, sut.TryRead() is not null);
+    }
+
     [Fact]
     public void TryRead_AbsentFile_ReturnsNull()
     {

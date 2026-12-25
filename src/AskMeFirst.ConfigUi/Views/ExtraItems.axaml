@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AskMeFirst.ConfigUi.ViewModels"
+             xmlns:c="using:AskMeFirst.ConfigUi.Controls"
+             x:Class="AskMeFirst.ConfigUi.Views.ExtraItems"
+             x:DataType="vm:ExtraItemsViewModel">
+    <WrapPanel Margin="0,8,0,0" ItemSpacing="6" LineSpacing="6">
+        <TextBlock Classes="small" Text="{Binding Label}" VerticalAlignment="Center" />
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border BorderThickness="1" BorderBrush="{DynamicResource Token.Border.Default}" CornerRadius="4"
+                            Background="{DynamicResource Token.Surface.Primary}" Padding="8,1,2,1">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock Classes="small" Text="{Binding}" VerticalAlignment="Center" />
+                            <Button Classes="icon" Width="20" Height="20" Padding="0" AutomationProperties.Name="Remove"
+                                    Command="{Binding $parent[ItemsControl].((vm:ExtraItemsViewModel)DataContext).RemoveCommand}"
+                                    CommandParameter="{Binding}">
+                                <PathIcon Data="{StaticResource CloseIcon}" Width="7" Height="7" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBox Name="NewItemBox" Text="{Binding NewItem}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding IsAdding}"
+                 Width="150" FontSize="12" MinHeight="24" Padding="8,2" LostFocus="OnLostFocus"
+                 AutomationProperties.Name="{Binding Label}">
+            <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ConfirmAddingCommand}" />
+                <KeyBinding Gesture="Escape" Command="{Binding CancelAddingCommand}" />
+            </TextBox.KeyBindings>
+        </TextBox>
+        <Button Classes="link" Command="{Binding StartAddingCommand}" IsVisible="{Binding !IsAdding}">Add</Button>
+    </WrapPanel>
+</UserControl>

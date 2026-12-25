@@ -17,5 +17,7 @@ public sealed record Browser
 
     public BrowserProfile? Profile { get; init; }
 
+    public bool Private { get; init; }
+
     public string? FlatpakAppId { get; init; }
 }

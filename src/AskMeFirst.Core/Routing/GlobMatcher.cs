@@ -28,7 +28,7 @@ public static class GlobMatcher
     {
         if (glob.StartsWith("*.", StringComparison.Ordinal))
         {
-            sb.Append("([^./]*\\.)?");
+            sb.Append("([^/]*\\.)?");
             AppendGlobBody(sb, glob[2..]);
             return;
         }

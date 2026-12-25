@@ -69,6 +69,26 @@ public sealed class LinuxDefaultBrowserRegistrar : IDefaultBrowserRegistrar
         }
     }
 
+    public DefaultBrowserStatus GetStatus()
+    {
+        try
+        {
+            using Process? query = Process.Start(new ProcessStartInfo("xdg-mime", ["query", "default", MimeHttps])
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+            });
+            string handler = query?.StandardOutput.ReadToEnd().Trim() ?? "";
+            return handler.Length == 0
+                ? new DefaultBrowserStatus(IsDefault: false)
+                : new DefaultBrowserStatus(handler == DesktopFileName, Path.GetFileNameWithoutExtension(handler));
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return new DefaultBrowserStatus(IsDefault: null);
+        }
+    }
+
     private static string GetApplicationsDirectory()
     {
         string home = Environment.GetEnvironmentVariable("HOME")
