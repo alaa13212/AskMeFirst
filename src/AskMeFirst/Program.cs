@@ -55,8 +55,7 @@ internal static class Program
             .Register(new InitCommand())
             .Register(new RefreshCommand())
             .Register(new InstallCommand())
-            .Register(new UninstallCommand())
-            .Register(new ConfigCommand());
+            .Register(new UninstallCommand());
     }
 
     private static bool IsVerboseRequested(string[] args)
