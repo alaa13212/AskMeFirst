@@ -59,8 +59,7 @@ Comments (`//` and `/* */`) are accepted by the parser. The file extension stays
       },
       "then": {
         "browser": "firefox-work",
-        "StripTracking": true,
-        "Unshorten": false
+        "StripTracking": true
       }
     },
     {
@@ -116,10 +115,9 @@ All actions are optional. Omitted = use sensible default.
 | Action | Effect | Default |
 |---|---|---|
 | `browser: <id>` | which browser to use | required |
-| `profile: <name>` | which browser profile | browser's default profile |
+| `profileId: <id>` | which browser profile | browser's default profile |
 | `private: bool` | open in private/incognito | `false` |
 | `StripTracking: bool` | override `settings.StripTracking` | inherited |
-| `Unshorten: bool` | override `settings.Unshorten` | inherited |
 
 ## Built-in tracking parameter list
 
@@ -151,13 +149,13 @@ When the user picks a browser in the picker with a non-default remember option, 
 |---|---|
 | `Just this once` | no rule |
 | `Always company.atlassian.net` | `UrlMatchesAny: ["company.atlassian.net"]` |
-| `Always *.atlassian.net` | `UrlMatchesAny: ["*.atlassian.net"]` |
+| `Always atlassian.net and its subdomains` | `UrlMatchesAny: ["*.atlassian.net"]` |
 
-Generated rules get `priority: 50` and `origin: "remember"`.
+Generated rules get `priority: 50` and `origin: "remember"`. The chosen profile is declared under `profiles` and referenced by `profileId`. Remembering the same site again replaces the earlier rule.
 
 ```jsonc
 {
-  "name": "Remembered: * *.atlassian.net",
+  "name": "*.atlassian.net",
   "priority": 50,
   "origin": "remember",
   "when": { "UrlMatchesAny": ["*.atlassian.net"] },
@@ -175,14 +173,12 @@ Generated rules get `priority: 50` and `origin: "remember"`.
 
 ## Validation
 
-Config is validated at load. Errors include file path and a clear message:
+Config is validated at load.
 
-```
-config.json:42 - unknown browser id 'firefox_wok'
-config.json:58 - UrlRegex 'invalid[' has parse error: unterminated character class
-```
-
-On invalid config, router mode falls back to embedded defaults and logs a warning. Picker mode shows a notification.
+- Unreadable JSON: a message names the file and the error, and links use the picker until it is fixed.
+- Duplicate or undeclared profile ids: the embedded default config is used and the errors are logged.
+- Invalid `UrlRegex`: only that rule is skipped, with a warning.
+- A rule whose browser is no longer installed: the picker opens instead.
 
 ## Re-evaluation
 

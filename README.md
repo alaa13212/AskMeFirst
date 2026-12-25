@@ -33,7 +33,15 @@ notepad %APPDATA%\AskMeFirst\config.json   # Windows
 - **Unshortens** links (t.co, bit.ly, etc.) inside the picker so you see the destination before committing.
 - **Strips tracking** query params (`utm_*`, `fbclid`, `gclid`, …) on the way through.
 - **Installs once** per OS; uninstalls cleanly.
-- **Single self-contained binary** per platform via .NET 10 Native AOT.
+- **No runtime to install**: native build per platform via .NET 10 Native AOT.
+
+## Platform status
+
+| Platform | Status |
+|---|---|
+| Windows | Supported |
+| Linux | Built and tested in CI; not yet checked on a desktop |
+| macOS | Command line only for now. macOS hands links to apps through an event the app does not handle yet, so it cannot act as the default browser. |
 
 ## Commands
 
@@ -47,7 +55,7 @@ askmefirst init
 askmefirst refresh
     Re-scan installed browsers and rewrite the discovery cache.
 
-askmefirst list
+askmefirst --list
     List discovered browsers and their profiles.
 
 askmefirst pick <url>
@@ -101,8 +109,8 @@ The `executable: "auto"` form resolves via OS discovery (browsers in standard in
 
 When no rule matches, the picker window opens with three sections:
 
-1. **Browser buttons** — one per known browser/profile. Press `1`–`9` to commit.
-2. **Remember options** — "Just this once", "Always this host", "Always this domain".
+1. **Browser buttons**, one per known browser profile. Press `1` to `9` to open.
+2. **Remember options**: just this once, always this host, or always this site and its subdomains. The rule remembers the exact profile you picked.
 3. **Live URL** — the original URL, plus the resolved URL if it's a known shortener (t.co etc.) and the request completes within 1 s.
 
 `Esc` or `X` cancels without launching. `Enter` commits the highlighted browser.
@@ -113,9 +121,10 @@ Requires .NET 10 LTS SDK (we pin the version in `global.json`).
 
 ```bash
 dotnet build                  # build everything
-dotnet test                   # 254 tests, ~400 ms
+dotnet test
 
-# Publish a single self-contained binary per platform
+# Publish a self-contained native build per platform.
+# Windows needs the Visual Studio "Desktop development with C++" workload.
 dotnet publish src/AskMeFirst -c Release -r win-x64   --self-contained -p:PublishAot=true
 dotnet publish src/AskMeFirst -c Release -r osx-arm64 --self-contained -p:PublishAot=true
 dotnet publish src/AskMeFirst -c Release -r linux-x64 --self-contained -p:PublishAot=true
@@ -147,7 +156,7 @@ tests/                ← xUnit
 | Warm routing (cache hit) | < 50 ms internal |
 | Platforms | Windows, macOS, Linux |
 | Runtime | C# / .NET 10 LTS / Native AOT |
-| Distribution | Single self-contained binary per platform |
+| Distribution | Self-contained native build per platform |
 | Telemetry | None — local-only tool |
 | License | MIT |
 

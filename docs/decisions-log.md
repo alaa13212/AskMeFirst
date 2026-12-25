@@ -530,3 +530,10 @@ Pre-grill fold-in from prototype session. See [`docs/phase-7-design.md`](./phase
 **Rationale**: User picked Option B (over the recommendation of Option A "one-click init"). The implementation runs `InitCommand`-equivalent logic inside `MgmtUiEntryPoint` before showing the window when `!File.Exists(configPath)`. Sample is pre-vetted schema (Phase 6 polish decision); auto-init cannot write a corrupt config. Reversible (user can `rm` the file and start over, or `git revert` if version-controlled). The user already opted into the sample as the default config source — re-prompting them to opt-in is friction; the file is going to land there in their first 60 seconds either way.
 
 **Rejected**: one-click-init button in the empty pane (recommendation; user overrode — wants zero-friction first run); manual instruction "run `askmefirst init` from terminal" (kicks user out of the GUI they just opened); read-only banner without init (same downside).
+## 97. First management window removed
+
+**Rationale**: It edited settings the router never read, such as the `browsers` section, and could not be closed with unsaved edits. Supersedes #86 and #89 to #96. The replacement has four pages: Rules, Browsers, History, Settings.
+
+## 98. Remembered rules store the profile
+
+**Rationale**: A pick is a browser profile, not just a browser. The writer declares the profile and references it from the rule.

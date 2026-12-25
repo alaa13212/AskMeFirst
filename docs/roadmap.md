@@ -2,17 +2,17 @@
 
 Phased build plan. Each phase ships a working artifact you can use daily. No "v1 won't compile until phase 5."
 
-**Currently in: Phase 0 — Bootstrap.**
+**Currently in: finishing v1. Phases 0 to 6 are done; the Phase 7 window is being rebuilt.**
 
 ---
 
-## Phase 0 — Repo bootstrap (1 day) ← IN PROGRESS
+## Phase 0 — Repo bootstrap (1 day) ✅
 
 - [x] .NET 10 solution scaffolding (csproj, props, editorconfig, .gitignore)
-- [ ] CI workflow (build + test on all 3 OSes)
-- [ ] Native AOT publish working end-to-end
-- [ ] First binary published to GitHub Actions artifact
-- [ ] `askmefirst --version` prints version in < 100 ms on each OS
+- [x] CI workflow (build + test on all 3 OSes)
+- [x] Native AOT publish working end-to-end
+- [x] First binary published to GitHub Actions artifact
+- [x] `askmefirst --version` prints version in < 100 ms on each OS
 
 **Exit criteria**: `askmefirst --version` prints a version number on each OS in < 100 ms.
 
@@ -22,13 +22,13 @@ Phased build plan. Each phase ships a working artifact you can use daily. No "v1
 
 Goal: a working CLI that takes a URL and launches it in a hardcoded browser. No rules, no picker, no platform integration magic. Just the core data flow.
 
-- [ ] `Program.cs` + args parser
-- [ ] `UrlRouter` orchestrator (no rule engine yet — hardcoded decision)
-- [ ] `BrowserInventory` per platform (read installed browsers)
-- [ ] `Launcher` per platform (launch URL in browser)
-- [ ] Embedded default config
-- [ ] Basic logging
-- [ ] Split project into `Core` + `Platforms.*`
+- [x] `Program.cs` + args parser
+- [x] `UrlRouter` orchestrator (no rule engine yet — hardcoded decision)
+- [x] `BrowserInventory` per platform (read installed browsers)
+- [x] `Launcher` per platform (launch URL in browser)
+- [x] Embedded default config
+- [x] Basic logging
+- [x] Split project into `Core` + `Platforms.*`
 
 **Exit criteria**: `askmefirst https://example.com --browser chrome` opens Chrome with the URL on all 3 OSes in < 1 s.
 
@@ -36,10 +36,10 @@ Goal: a working CLI that takes a URL and launches it in a hardcoded browser. No 
 
 ## Phase 2 — Rule engine (1 week)
 
-- [ ] JSON config parser + validator
-- [ ] Rule evaluation with priority + predicates + actions
-- [ ] Tracking-param stripping (on by default)
-- [ ] Hand-rolled `Composition.cs` per platform
+- [x] JSON config parser + validator
+- [x] Rule evaluation with priority + predicates + actions
+- [x] Tracking-param stripping (on by default)
+- [x] Hand-rolled `Composition.cs` per platform
 
 **Exit criteria**: a config with 10 URL rules routes correctly via unit tests + manual checks on each OS.
 
@@ -47,22 +47,22 @@ Goal: a working CLI that takes a URL and launches it in a hardcoded browser. No 
 
 ## Phase 3 — Picker UI (1 week)
 
-**Status**: 🚧 Started 2026-06-28. Design locked via grill session. Vertical slice in progress.
+**Status**: ✅
 
 Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 
-- [ ] AskMeFirst.Picker project + Avalonia + CommunityToolkit.Mvvm packages
-- [ ] `RoutingOutcome.ShowPicker(PickerRequest)` variant + tests
-- [ ] `ProfileSpec.Pinned` field + picker filters to pinned-only
-- [ ] Picker window with two-panel layout (browser buttons + remember radios)
-- [ ] Keyboard navigation (Tab cycles, arrows within panel, 1-9 hotkeys, Enter commits, Esc cancels)
-- [ ] Live URL display with unshortener status (1s timeout, cancel on commit, silent fallback on error)
-- [ ] MVVM ViewModels (`PickerWindowViewModel`, `BrowserOptionViewModel`, `RememberOptionViewModel`)
-- [ ] Window position: primary-screen center
-- [ ] Modeless + always-on-top; X / Esc / Cancel all close without launching
-- [ ] Picker writes "remember" rules per `docs/rule-engine.md` table (URL radios)
-- [ ] Recent-picks JSONL append-only log
-- [ ] Post-commit browser-launch failure → OS notification (not silent)
+- [x] AskMeFirst.Picker project + Avalonia + CommunityToolkit.Mvvm packages
+- [x] `RoutingOutcome.ShowPicker(PickerRequest)` variant + tests
+- [x] `ProfileSpec.Pinned` field + picker filters to pinned-only
+- [x] Picker window with two-panel layout (browser buttons + remember radios)
+- [x] Keyboard navigation (Tab cycles, arrows within panel, 1-9 hotkeys, Enter commits, Esc cancels)
+- [x] Live URL display with unshortener status (1s timeout, cancel on commit, silent fallback on error)
+- [x] MVVM ViewModels (`PickerWindowViewModel`, `BrowserOptionViewModel`, `RememberOptionViewModel`)
+- [x] Window position: primary-screen center
+- [x] Modeless + always-on-top; X / Esc / Cancel all close without launching
+- [x] Picker writes "remember" rules per `docs/rule-engine.md` table (URL radios)
+- [x] Recent-picks JSONL append-only log
+- [x] Post-commit browser-launch failure → OS notification (not silent)
 
 **Exit criteria**: ambiguous URLs show the picker; selecting a browser opens it and remembers the choice via "remember" rules.
 
@@ -87,7 +87,7 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 - [x] Triggered only when picker would show + known shortener domain
 - [x] Live URL update in picker (1 s `WaitAsync`)
 - [ ] Per-rule `unshorten` toggle → deferred (Phase 2 already gates via `rules.json`)
-- [ ] Configurable shortener domain list (`UnshortenDomainsExtra` / `UnshortenDomainsOverride`) → deferred (schema already in `AppConfig`)
+- [x] Configurable shortener domain list (`UnshortenDomainsExtra` / `UnshortenDomainsOverride`) → deferred (schema already in `AppConfig`)
 
 **Exit criteria**: t.co / bit.ly links show resolved URL in picker as user decides. ✅ Shipped at `6841dd3 Phase 5: unshortener`.
 
@@ -96,12 +96,12 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 ## Phase 6 — Polish (1 week)
 
 - [x] `--bench` command with CI-enforced budgets (real bench, per-phase, 1000 iters, self-enforcing)
-- [ ] Browser profile auto-discovery (P2 implementation) → deferred to 6.1
+- [ ] Browser profile auto-discovery (P2 implementation) → deferred
 - [x] Inventory cache: persist discovered browsers + profiles beside `config.json`; manual `askmefirst refresh` for invalidation; user specs untouched (cache is lookup-only via `ExecutablePath`). Replaces the current "every CLI invocation re-discovers" pattern.
 - [ ] Embedded browser icons in picker → deferred to Phase 7 (alongside Management UI)
 - [x] User-facing README (rewritten, friend-first two-section)
 - [x] `samples/askmefirst.example.json` polished (minimal schema tour + `askmefirst init` seed)
-- [ ] Test coverage > 80 % → deferred to 6.1
+- [ ] Test coverage > 80 % → deferred
 
 **Exit criteria**: a friend can install and use AskMeFirst following only the README. No bugs filed in the first week of dogfooding.
 
@@ -109,23 +109,11 @@ Full design: [`docs/phase-3-design.md`](./docs/phase-3-design.md).
 
 ## Phase 7 (optional) — Management UI (1-2 weeks)
 
-**Status**: ✅ Shipped 2026-07-10. All 11 exit criteria met. 14 logical commits in this session; design record + Picker theme + MgMtUi scaffold + dashboard + per-form Save/Discard on all 8 areas + tree level-2 drill + bottom URL tester + mnemonics + hot-reload + close-with-drafts + auto-init + IL2026 fix + render tests. See [`docs/HANDOFF.md`](./HANDOFF.md) for the full Phase 7 commit log.
+**Status**: 🚧 Rebuilding. The first version edited settings the router never read, so it was removed on 2026-12-25.
 
-- [x] `askmefirst config` opens `AskMeFirst.MgmtUi` Avalonia UI
-- [x] Browse / edit / sort browsers and profiles
-- [x] Edit rule command and add custom
-- [x] Test browsers (open https://example.com) — Test URL bar covers this
-- [x] View / edit / sort rules + test (URL input → show matched rule)
-- [x] Suggest rules based on usage (reads `recent-picks.jsonl`)
-- [x] Configurable unshortener domains + tracking params in UI
-- [x] Theme follows OS Light/Dark (`DynamicResource` tokens; no hardcoded colors)
-- [x] Picker theme cleanup (replaced 8 hardcoded `#…` colors in PickerWindow.axaml; dropped pinned Light)
-- [ ] ~~Embedded browser icons in picker (carried over from Phase 6; deferred)~~ — moved to Phase 9 (see below)
-
-**Exit criteria**: full config management without touching JSON files; both surfaces feel native to whatever OS theme the user is in.
-
-**Deferred bullets**:
-- *Embedded browser icons in picker*: the picker already has `IIconProvider` plumbing with a `BitmapAsset` cache (see `tests/AskMeFirst.Picker.Tests/BrowserOptionViewModelIconTests.cs`); what was missing is the actual icon assets. Phase 7 did not need them in MgMtUi (only the system theme + color tokens). They land in **Phase 9 — Installers** alongside the AOT publish step, where the PNG/SVG bytes are baked into the single-binary publish output and the icon cache becomes populated on first launch instead of empty. The earlier roadmap line "→ deferred to Phase 7" was the wrong destination: the work is asset-and-packaging, not UI plumbing.
+- [x] Structure agreed: Rules, Browsers, History, Settings
+- [ ] Visual design agreed
+- [ ] Window built on the same routing code a real click uses
 
 ---
 
