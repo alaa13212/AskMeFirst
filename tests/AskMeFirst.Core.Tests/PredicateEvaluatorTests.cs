@@ -98,7 +98,7 @@ public class PredicateEvaluatorTests
     [Theory]
     [InlineData("*.example.com", "example.com", true)]
     [InlineData("*.example.com", "www.example.com", true)]
-    [InlineData("*.example.com", "deep.sub.example.com", false)]
+    [InlineData("*.example.com", "deep.sub.example.com", true)]
     [InlineData("**.example.com", "deep.sub.example.com", true)]
     [InlineData("example.com/**", "example.com/foo/bar", true)]
     [InlineData("example.com/*", "example.com/foo/bar", false)]

@@ -38,6 +38,10 @@ internal static partial class Composition
 
         services.AddSingleton<AppConfig>(sp => LoadAndValidateConfig(sp, logger));
 
+        services.AddSingleton<IBrowserInventory>(sp => new ConfiguredBrowserInventory(
+            sp.GetRequiredService<CachingBrowserInventory>(),
+            sp.GetRequiredService<AppConfig>().Browsers));
+
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<PredicateEvaluator>(_ => new PredicateEvaluator(RoutingDefaults.Matchers()));
         services.AddSingleton<IReadOnlyList<ITargetResolver>>(sp =>
@@ -66,7 +70,7 @@ internal static partial class Composition
         services.AddSingleton<PickerRequestBuilder>(sp => new PickerRequestBuilder(
             sp.GetRequiredService<IBrowserInventory>(),
             sp.GetRequiredService<IBrowserProfileDetector>(),
-            sp.GetRequiredService<AppConfig>().Profiles,
+            sp.GetRequiredService<AppConfig>().Picker,
             sp.GetRequiredService<TrackingStripper>(),
             sp.GetRequiredService<IUnshortenTaskBuilder>()));
         services.AddSingleton<IConfigWriter>(sp => new JsonConfigWriter(

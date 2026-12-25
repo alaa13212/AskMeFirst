@@ -30,7 +30,7 @@ public class RuleRouterTests
             executor,
             pickerLauncher,
             usePickerAsCatchAll: false,
-            new PickerRequestBuilder(inv, profiles, appConfig.Profiles, stripper, new FakeUnshortenTaskBuilder()),
+            new PickerRequestBuilder(inv, profiles, appConfig.Picker, stripper, new FakeUnshortenTaskBuilder()),
             launcher,
             logger,
             new NullNotifier(),

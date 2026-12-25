@@ -1,6 +1,5 @@
 using AskMeFirst.Core.Abstractions;
 using AskMeFirst.Core.Config;
-using AskMeFirst.Core.Profiles;
 
 namespace AskMeFirst.Core.Routing;
 
@@ -8,7 +7,7 @@ namespace AskMeFirst.Core.Routing;
 public sealed class PickerRequestBuilder(
     IBrowserInventory inventory,
     IBrowserProfileDetector profileDetector,
-    IReadOnlyList<ProfileSpec> profileSpecs,
+    IReadOnlyList<PickerItem> pickerItems,
     TrackingStripper stripper,
     IUnshortenTaskBuilder unshortenTasks)
 {
@@ -18,6 +17,6 @@ public sealed class PickerRequestBuilder(
         return new PickerRequest(
             OriginalUrl: stripper.StripIfEnabled(url),
             UnshortenTask: unshortenTasks.Build(url),
-            AvailableBrowsers: PinnedProfileFilter.Filter(options, profileSpecs));
+            AvailableBrowsers: PickerMenu.Visible(options, pickerItems));
     }
 }

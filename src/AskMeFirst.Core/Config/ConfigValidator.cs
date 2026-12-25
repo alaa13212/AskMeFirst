@@ -10,7 +10,6 @@ public static class ConfigValidator
         List<string> errors = [];
         ValidateUniqueProfileIds(config, errors);
         ValidateProfileIdReferences(config, errors);
-        ValidateBrowserProfileIdReferences(config, errors);
 
         WarnInvalidRegexes(config, logger);
 
@@ -62,23 +61,6 @@ public static class ConfigValidator
                 string ruleName = rule.Name ?? "(unnamed)";
                 errors.Add(
                     $"rule '{ruleName}' references undeclared profileId '{profileId}' " +
-                    $"(add it to the profiles section)");
-            }
-        }
-    }
-
-    private static void ValidateBrowserProfileIdReferences(AppConfig config, List<string> errors)
-    {
-        HashSet<string> declared = new(
-            (config.Profiles ?? []).Select(p => p.Id),
-            StringComparer.OrdinalIgnoreCase);
-        foreach (BrowserSpec browser in config.Browsers ?? [])
-        {
-            string? profileId = browser.ProfileId;
-            if (profileId is not null && !declared.Contains(profileId))
-            {
-                errors.Add(
-                    $"browser '{browser.Id}' references undeclared profileId '{profileId}' " +
                     $"(add it to the profiles section)");
             }
         }

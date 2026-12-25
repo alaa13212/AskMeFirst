@@ -17,7 +17,7 @@ internal static partial class Composition
     private static void AddLinux(IServiceCollection services)
     {
         services.AddSingleton<LinuxBrowserInventory>();
-        services.AddSingleton<IBrowserInventory>(sp => new CachingBrowserInventory(
+        services.AddSingleton(sp => new CachingBrowserInventory(
             sp.GetRequiredService<LinuxBrowserInventory>(),
             sp.GetRequiredService<IDiscoveryCache>()));
         services.AddSingleton<IUrlLauncher, LinuxUrlLauncher>();

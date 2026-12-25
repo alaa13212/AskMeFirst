@@ -13,6 +13,8 @@ public sealed partial class WindowsDefaultBrowserRegistrar(RegistryKey root, str
     private const string ClientKey = @"Software\Clients\StartMenuInternet\" + AppName;
     private const string ProgIdKey = @"Software\Classes\" + UrlProgId;
     private const string RegisteredAppsKey = @"Software\RegisteredApplications";
+    private const string UserChoiceKey =
+        @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice";
     private const int AssociationsChanged = 0x08000000;
 
     public WindowsDefaultBrowserRegistrar() : this(Registry.CurrentUser)
@@ -68,6 +70,24 @@ public sealed partial class WindowsDefaultBrowserRegistrar(RegistryKey root, str
                 Success: false,
                 Message: $"Unregister failed: {ex.Message}"));
         }
+    }
+
+    public DefaultBrowserStatus GetStatus()
+    {
+        using RegistryKey? choice = root.OpenSubKey(UserChoiceKey);
+        if (choice?.GetValue("ProgId") is not string progId)
+        {
+            return new DefaultBrowserStatus(IsDefault: null);
+        }
+        return progId == UrlProgId
+            ? new DefaultBrowserStatus(IsDefault: true)
+            : new DefaultBrowserStatus(IsDefault: false, AppNameOf(progId));
+    }
+
+    private static string? AppNameOf(string progId)
+    {
+        using RegistryKey? application = Registry.ClassesRoot.OpenSubKey($@"{progId}\Application");
+        return application?.GetValue("ApplicationName") is string name && !name.StartsWith('@') ? name : null;
     }
 
     private void WriteProgId(string exePath, string icon)

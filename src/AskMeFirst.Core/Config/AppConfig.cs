@@ -8,6 +8,8 @@ public sealed record AppConfig
 
     public IReadOnlyList<ProfileSpec> Profiles { get; init; } = [];
 
+    public IReadOnlyList<PickerItem> Picker { get; init; } = [];
+
     public IReadOnlyList<Rule> Rules { get; init; } = [];
 
     public IReadOnlyList<string> TrackingParamsExtra { get; init; } = [];
@@ -17,4 +19,6 @@ public sealed record AppConfig
     public IReadOnlyList<string> UnshortenDomainsExtra { get; init; } = [];
 
     public bool UnshortenDomainsOverride { get; init; }
+
+    public IReadOnlyList<string> DismissedSuggestions { get; init; } = [];
 }

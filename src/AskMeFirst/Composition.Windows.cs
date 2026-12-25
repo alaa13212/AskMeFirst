@@ -16,7 +16,7 @@ internal static partial class Composition
     private static void AddWindows(IServiceCollection services)
     {
         services.AddSingleton<WindowsBrowserInventory>();
-        services.AddSingleton<IBrowserInventory>(sp => new CachingBrowserInventory(
+        services.AddSingleton(sp => new CachingBrowserInventory(
             sp.GetRequiredService<WindowsBrowserInventory>(),
             sp.GetRequiredService<IDiscoveryCache>()));
         services.AddSingleton<IUrlLauncher, WindowsUrlLauncher>();

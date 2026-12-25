@@ -1,4 +1,4 @@
-﻿namespace AskMeFirst.Core.Config;
+namespace AskMeFirst.Core.Config;
 
 public sealed record BrowserSpec
 {
@@ -7,6 +7,4 @@ public sealed record BrowserSpec
     public string DisplayName { get; init; } = "";
 
     public string Executable { get; init; } = "auto";
-
-    public string? ProfileId { get; init; }
 }

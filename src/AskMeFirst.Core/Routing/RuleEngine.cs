@@ -7,27 +7,22 @@ public static class RuleEngine
     public static RoutingDecision? Evaluate(
         IReadOnlyList<Rule> rules,
         RoutingContext ctx,
+        PredicateEvaluator evaluator) =>
+        FindMatch(rules, ctx, evaluator) is { } rule ? ToDecision(rule.Then) : null;
+
+    /// <summary>Returns the highest-priority matching rule. The earlier rule wins a tie.</summary>
+    public static Rule? FindMatch(
+        IReadOnlyList<Rule> rules,
+        RoutingContext ctx,
         PredicateEvaluator evaluator)
     {
-        RoutingDecision? best = null;
-        int bestPriority = int.MinValue;
-        for (int i = 0; i < rules.Count; i++)
+        Rule? best = null;
+        foreach (Rule rule in rules)
         {
-            Rule rule = rules[i];
-            if (rule.Priority < bestPriority)
+            if ((best is null || rule.Priority > best.Priority) && evaluator.Matches(rule.When, ctx))
             {
-                continue;
+                best = rule;
             }
-            if (rule.Priority == bestPriority && best is not null)
-            {
-                continue;
-            }
-            if (!evaluator.Matches(rule.When, ctx))
-            {
-                continue;
-            }
-            best = ToDecision(rule.Then);
-            bestPriority = rule.Priority;
         }
         return best;
     }

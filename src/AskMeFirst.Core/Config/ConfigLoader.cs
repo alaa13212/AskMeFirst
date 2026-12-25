@@ -23,6 +23,10 @@ public static class ConfigLoader
         return Parse(fs);
     }
 
+    public static AppConfig LoadFromText(string json) =>
+        JsonSerializer.Deserialize(json, ConfigJsonContext.Default.AppConfig)
+        ?? throw new JsonException("The file is empty.");
+
     public static AppConfig LoadOrDefault(string? path)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path))

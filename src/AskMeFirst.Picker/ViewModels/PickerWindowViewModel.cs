@@ -108,7 +108,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         if (rememberOpt.Kind != RememberKind.Once && _configWriter is not null)
         {
             Rule rule = BuildRememberRule(rememberOpt.Kind);
-            ruleWritten = TryWriteRule(rule, BuildProfileSpec(browser));
+            ruleWritten = TryWriteRule(rule, ProfileSpec.For(browser.Id, browser.Profile));
         }
 
         _recentPicks.Append(new RecentPickEntry(
@@ -201,7 +201,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         {
             PickerBrowserOption opt = request.AvailableBrowsers[i];
             int hotkey = i < 9 ? i + 1 : -1;
-            options.Add(new BrowserOptionViewModel(opt.Browser, opt.Profile, hotkey, _icons));
+            options.Add(new BrowserOptionViewModel(opt.Browser, opt.Profile, hotkey, _icons, opt.Name));
         }
         return options;
     }
@@ -215,12 +215,9 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         [
             new(RememberKind.Once, "Just this once"),
             new(RememberKind.AlwaysExactHost, $"Always {host}", isAvailable: hasHost, unavailableReason: "No host in URL"),
-            new(RememberKind.AlwaysWildcardHost, $"Always {SiteOf(host)} and its subdomains", isAvailable: hasHost, unavailableReason: "No host in URL"),
+            new(RememberKind.AlwaysWildcardHost, $"Always {RulePattern.SiteOf(host)} and its subdomains", isAvailable: hasHost, unavailableReason: "No host in URL"),
         ];
     }
-
-    private static string SiteOf(string host) =>
-        host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host["www.".Length..] : host;
 
     private Rule BuildRememberRule(RememberKind kind)
     {
@@ -229,14 +226,14 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         RuleWhen when = kind switch
         {
             RememberKind.AlwaysExactHost    => new RuleWhen { UrlMatchesAny = [host] },
-            RememberKind.AlwaysWildcardHost => new RuleWhen { UrlMatchesAny = [$"*.{SiteOf(host)}"] },
+            RememberKind.AlwaysWildcardHost => new RuleWhen { UrlMatchesAny = [$"*.{RulePattern.SiteOf(host)}"] },
             _                               => new RuleWhen(),
         };
 
         string name = kind switch
         {
             RememberKind.AlwaysExactHost    => host,
-            RememberKind.AlwaysWildcardHost => $"*.{SiteOf(host)}",
+            RememberKind.AlwaysWildcardHost => $"*.{RulePattern.SiteOf(host)}",
             _                               => "Remembered",
         };
 
@@ -252,23 +249,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
             Priority = 50,
             When = when,
             Then = then,
-            Origin = "remember",
-        };
-    }
-
-    private static ProfileSpec? BuildProfileSpec(Browser browser)
-    {
-        if (browser.Profile is not { } profile)
-        {
-            return null;
-        }
-        string slug = string.Concat(profile.Name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-'));
-        return new ProfileSpec
-        {
-            Id = $"{browser.Id}-{slug}",
-            BrowserId = browser.Id,
-            Name = profile.Name,
-            Directory = profile.DirectoryName,
+            Origin = RuleOrigin.Remember,
         };
     }
 

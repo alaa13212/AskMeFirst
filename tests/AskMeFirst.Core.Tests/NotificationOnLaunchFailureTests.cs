@@ -71,7 +71,7 @@ public class NotificationOnLaunchFailureTests
             executor,
             picker ?? new RecordingPickerLauncher(),
             usePickerAsCatchAll,
-            new PickerRequestBuilder(inv, new FakeProfileDetector(), empty.Profiles, stripper, new FakeUnshortenTaskBuilder()),
+            new PickerRequestBuilder(inv, new FakeProfileDetector(), empty.Picker, stripper, new FakeUnshortenTaskBuilder()),
             launcher,
             logger,
             notifier,

@@ -142,7 +142,7 @@ public sealed class BenchCommand : ICommand
             executor,
             new NoOpPickerLauncher(logger),
             usePickerAsCatchAll: false,
-            pickerRequests: new PickerRequestBuilder(inventory, new NoProfilesDetector(), config.Profiles, stripper, unshorten),
+            pickerRequests: new PickerRequestBuilder(inventory, new NoProfilesDetector(), config.Picker, stripper, unshorten),
             new BenchLauncher(),
             logger,
             new NullNotifier(),

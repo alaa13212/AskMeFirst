@@ -52,10 +52,10 @@ public class JsonConfigWriterTests : IDisposable
 
         AppConfig loaded = ConfigLoader.LoadFromFile(_configPath);
         Assert.Equal(2, loaded.Rules.Count);
-        Assert.Equal("Existing user rule", loaded.Rules[0].Name);
-        Assert.Equal("user", loaded.Rules[0].Origin);
-        Assert.Equal("Picked Slack", loaded.Rules[1].Name);
-        Assert.Equal("remember", loaded.Rules[1].Origin);
+        Assert.Equal("Picked Slack", loaded.Rules[0].Name);
+        Assert.Equal("remember", loaded.Rules[0].Origin);
+        Assert.Equal("Existing user rule", loaded.Rules[1].Name);
+        Assert.Equal("user", loaded.Rules[1].Origin);
         Assert.False(loaded.Settings.StripTracking);
     }
 

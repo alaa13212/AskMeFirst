@@ -10,6 +10,13 @@ public static class BrowserLaunchStrategies
             "chrome", "chromium", "brave", "vivaldi", "arc",
         };
 
+    /// <summary>Picks a strategy from an executable's file name.</summary>
+    public static IBrowserLaunchStrategy ForExecutable(string path)
+    {
+        string name = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+        return For(name == "msedge" ? "edge" : name);
+    }
+
     public static IBrowserLaunchStrategy For(string browserId)
     {
         if (string.Equals(browserId, "firefox", StringComparison.OrdinalIgnoreCase))

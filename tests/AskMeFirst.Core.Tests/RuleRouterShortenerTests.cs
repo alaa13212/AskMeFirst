@@ -126,7 +126,7 @@ public class RuleRouterShortenerTests
             executor,
             picker,
             usePickerAsCatchAll: true,
-            new PickerRequestBuilder(inv, profiles, appConfig.Profiles, stripper, unshortenTasks),
+            new PickerRequestBuilder(inv, profiles, appConfig.Picker, stripper, unshortenTasks),
             launcher,
             logger,
             new NullNotifier(),

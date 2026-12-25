@@ -37,16 +37,20 @@
     }
   ],
 
-  // Browsers referenced from rules by id.
+  // Extra apps, or overrides for detected browsers. Detected browsers work without an entry.
   //   "executable": "auto" — resolved via OS discovery
   //   "executable": "/abs/path" — pinned to a specific install
   "browsers": [
     {
       "id": "chrome",
       "displayName": "Chrome",
-      "executable": "auto",
-      "profileId": "chrome-work-profile"
+      "executable": "auto"
     }
+  ],
+
+  // Picker order, names and visibility. Browsers not listed here are shown last.
+  "picker": [
+    { "browser": "chrome", "profile": "Default", "name": "Work" }
   ],
 
   // Routing rules. First match wins (sorted by priority, ties by array order).

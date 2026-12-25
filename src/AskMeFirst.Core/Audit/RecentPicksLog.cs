@@ -10,6 +10,13 @@ public sealed record RecentPickEntry(
 public interface IRecentPicksLog
 {
     void Append(RecentPickEntry entry);
+
+    /// <summary>Returns the recorded picks, newest first.</summary>
+    IReadOnlyList<RecentPickEntry> Read() => [];
+
+    void Clear()
+    {
+    }
 }
 
 public sealed class NoOpRecentPicksLog : IRecentPicksLog

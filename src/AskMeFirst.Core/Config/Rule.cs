@@ -10,5 +10,5 @@ public sealed record Rule
 
     public RuleThen Then { get; init; } = new();
 
-    public string Origin { get; init; } = "user";
+    public string Origin { get; init; } = RuleOrigin.User;
 }

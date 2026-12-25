@@ -22,24 +22,28 @@ public class PickerRequestBuilderTests
     }
 
     [Fact]
-    public void Build_ShowsOnlyPinnedProfiles()
+    public void Build_FollowsPickerOrderNamesAndVisibility()
     {
         FakeProfileDetector detector = new();
         detector.Profiles["chrome"] = [new("Work", "Profile 1", false), new("Home", "Profile 2", true)];
         AppConfig config = new()
         {
-            Profiles = [new ProfileSpec { Id = "w", BrowserId = "chrome", Directory = "Profile 1", Pinned = true }],
+            Picker =
+            [
+                new PickerItem { Browser = "chrome", Profile = "Profile 2", Name = "Personal" },
+                new PickerItem { Browser = "chrome", Profile = "Profile 1", Hidden = true },
+            ],
         };
 
         PickerRequest request = Builder(config, detector).Build(Tracked);
 
-        Assert.Equal("Work", Assert.Single(request.AvailableBrowsers).Profile?.Name);
+        Assert.Equal("Personal", Assert.Single(request.AvailableBrowsers).Name);
     }
 
     private static PickerRequestBuilder Builder(AppConfig config, FakeProfileDetector detector)
     {
         FakeInventory inventory = new() { Browsers = { TestBrowser.Make("chrome", "Chrome", "/chrome") } };
         return new PickerRequestBuilder(
-            inventory, detector, config.Profiles, new TrackingStripper(config), new FakeUnshortenTaskBuilder());
+            inventory, detector, config.Picker, new TrackingStripper(config), new FakeUnshortenTaskBuilder());
     }
 }

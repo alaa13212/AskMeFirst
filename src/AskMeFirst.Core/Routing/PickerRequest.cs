@@ -7,4 +7,4 @@ public sealed record PickerRequest(
     Task<string?>? UnshortenTask,
     IReadOnlyList<PickerBrowserOption> AvailableBrowsers);
 
-public sealed record PickerBrowserOption(Browser Browser, BrowserProfile? Profile);
+public sealed record PickerBrowserOption(Browser Browser, BrowserProfile? Profile, string? Name = null);

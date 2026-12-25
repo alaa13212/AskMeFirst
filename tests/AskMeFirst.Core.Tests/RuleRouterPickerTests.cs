@@ -147,7 +147,7 @@ public class RuleRouterPickerTests
             executor,
             picker,
             usePickerAsCatchAll,
-            new PickerRequestBuilder(inv, profiles, empty.Profiles, stripper, new FakeUnshortenTaskBuilder()),
+            new PickerRequestBuilder(inv, profiles, empty.Picker, stripper, new FakeUnshortenTaskBuilder()),
             launcher,
             logger,
             new NullNotifier(),
