@@ -40,7 +40,6 @@ public static class RuleEngine
             ProfileId = then.ProfileId,
             Private = then.Private,
             StripTracking = then.StripTracking,
-            Unshorten = then.Unshorten,
         };
     }
 }

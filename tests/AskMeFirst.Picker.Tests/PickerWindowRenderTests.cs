@@ -412,7 +412,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -458,7 +458,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -507,7 +507,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -844,7 +844,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");
@@ -914,7 +914,7 @@ public class PickerWindowRenderTests
 
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame!.Save(screenshotPath);
+        frame!.Save(screenshotPath, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
         Assert.True(File.Exists(screenshotPath), $"File not found at {screenshotPath}");
         long size = new FileInfo(screenshotPath).Length;
         Assert.True(size > 1000, $"File too small: {size} bytes");

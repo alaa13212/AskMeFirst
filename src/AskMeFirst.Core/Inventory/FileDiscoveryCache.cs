@@ -8,7 +8,9 @@ namespace AskMeFirst.Core.Inventory;
 
 public sealed class FileDiscoveryCache(
     string cacheFilePath,
-    ILogger logger) : IDiscoveryCache
+    ILogger logger,
+    TimeSpan? maxAge = null,
+    TimeProvider? timeProvider = null) : IDiscoveryCache
 {
     public IReadOnlyList<Browser>? TryRead()
     {
@@ -22,7 +24,7 @@ public sealed class FileDiscoveryCache(
             using FileStream stream = File.OpenRead(cacheFilePath);
             CachedInventory? cached = JsonSerializer.Deserialize(
                 stream, DiscoveryCacheJsonContext.Default.CachedInventory);
-            if (cached is null)
+            if (cached is null || IsExpired(cached))
             {
                 return null;
             }
@@ -45,7 +47,7 @@ public sealed class FileDiscoveryCache(
                 Directory.CreateDirectory(dir);
             }
 
-            CachedInventory payload = new(DateTimeOffset.UtcNow, browsers.Select(Project).ToList());
+            CachedInventory payload = new(Now(), browsers.Select(Project).ToList());
 
             using FileStream stream = File.Create(cacheFilePath);
             JsonSerializer.Serialize(
@@ -56,6 +58,11 @@ public sealed class FileDiscoveryCache(
             logger.LogWarn($"discovery-cache: write failed ({ex.Message}) — continuing without cache.");
         }
     }
+
+    private bool IsExpired(CachedInventory cached) =>
+        maxAge is { } limit && Now() - cached.GeneratedAt > limit;
+
+    private DateTimeOffset Now() => (timeProvider ?? TimeProvider.System).GetUtcNow();
 
     private static CachedBrowserDto Project(Browser browser) => new(
         Id: browser.Id,

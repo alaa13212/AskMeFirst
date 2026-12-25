@@ -13,13 +13,17 @@ public sealed class TrackingStripper
     ];
 
     private readonly IReadOnlySet<string> trackers;
+    private readonly bool enabled;
 
     public TrackingStripper(AppConfig config)
     {
         trackers = BuildTrackerSet(config);
+        enabled = config.Settings.StripTracking;
     }
 
     public Uri Strip(Uri url) => Strip(url, trackers);
+
+    public Uri StripIfEnabled(Uri url) => enabled ? Strip(url) : url;
 
     public static IReadOnlySet<string> BuildTrackerSet(AppConfig config)
     {

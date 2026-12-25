@@ -5,7 +5,7 @@ namespace AskMeFirst.Core.Routing;
 
 public sealed class UrlRegexMatcher : IPredicateMatcher
 {
-    private static readonly Dictionary<string, Regex> Cache = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, Regex?> Cache = new(StringComparer.Ordinal);
 
     public bool Matches(RuleWhen ruleWhen, RoutingContext ctx)
     {
@@ -15,9 +15,22 @@ public sealed class UrlRegexMatcher : IPredicateMatcher
         }
         if (!Cache.TryGetValue(pattern, out Regex? regex))
         {
-            regex = new Regex(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
+            regex = TryCompile(pattern);
             Cache[pattern] = regex;
         }
-        return regex.IsMatch(ctx.Url.AbsoluteUri);
+        return regex is not null && regex.IsMatch(ctx.Url.AbsoluteUri);
+    }
+
+    /// <summary>Returns the compiled pattern, or null when it is not a valid regex.</summary>
+    public static Regex? TryCompile(string pattern)
+    {
+        try
+        {
+            return new Regex(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
 }

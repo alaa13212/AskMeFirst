@@ -1,11 +1,8 @@
 {
-  "_comment": "Embedded default config. Phase 2: rule schema in place; empty Rules list = no auto-routing. No default browser = picker catchall.",
-
   "Settings": {
     "StripTracking": true,
-    "Unshorten": false,
-    "InventoryCacheTtl": "1.00:00:00",
-    "UnshortenTimeout": "00:00:01"
+    "Unshorten": true,
+    "InventoryCacheTtl": "1.00:00:00"
   },
 
   "Browsers": [],

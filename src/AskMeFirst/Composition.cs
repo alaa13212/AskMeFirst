@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using AskMeFirst.Core;
 using AskMeFirst.Core.Abstractions;
 using AskMeFirst.Core.Audit;
@@ -29,7 +30,10 @@ internal static partial class Composition
             string configPath = sp.GetRequiredService<IConfigPathResolver>().DefaultConfigPath;
             string dir = Path.GetDirectoryName(configPath) ?? ".";
             string cachePath = Path.Combine(dir, "discovery-cache.json");
-            return new FileDiscoveryCache(cachePath, sp.GetRequiredService<ILogger>());
+            return new FileDiscoveryCache(
+                cachePath,
+                sp.GetRequiredService<ILogger>(),
+                sp.GetRequiredService<AppConfig>().Settings.InventoryCacheTtl);
         });
 
         services.AddSingleton<AppConfig>(sp => LoadAndValidateConfig(sp, logger));
@@ -57,7 +61,14 @@ internal static partial class Composition
             sp.GetRequiredService<IUnshortener>(),
             sp.GetRequiredService<IShortenerDomainList>(),
             sp.GetRequiredService<TrackingStripper>(),
-            sp.GetRequiredService<ILogger>()));
+            sp.GetRequiredService<ILogger>(),
+            sp.GetRequiredService<AppConfig>().Settings.Unshorten));
+        services.AddSingleton<PickerRequestBuilder>(sp => new PickerRequestBuilder(
+            sp.GetRequiredService<IBrowserInventory>(),
+            sp.GetRequiredService<IBrowserProfileDetector>(),
+            sp.GetRequiredService<AppConfig>().Profiles,
+            sp.GetRequiredService<TrackingStripper>(),
+            sp.GetRequiredService<IUnshortenTaskBuilder>()));
         services.AddSingleton<IConfigWriter>(sp => new JsonConfigWriter(
             sp.GetRequiredService<IConfigPathResolver>().DefaultConfigPath,
             sp.GetRequiredService<ILogger>()));
@@ -72,16 +83,13 @@ internal static partial class Composition
         services.AddSingleton<RuleRouter>(sp => new RuleRouter(
             sp.GetRequiredService<IReadOnlyList<ITargetResolver>>(),
             sp.GetRequiredService<IRoutingExecutor>(),
-            sp.GetRequiredService<IBrowserInventory>(),
             sp.GetRequiredService<IPickerLauncher>(),
             usePickerAsCatchAll: true,
-            sp.GetRequiredService<AppConfig>().Profiles,
-            sp.GetRequiredService<IBrowserProfileDetector>(),
+            sp.GetRequiredService<PickerRequestBuilder>(),
             sp.GetRequiredService<IUrlLauncher>(),
             sp.GetRequiredService<ILogger>(),
             sp.GetRequiredService<INotifier>(),
-            sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<IUnshortenTaskBuilder>()));
+            sp.GetRequiredService<TimeProvider>()));
 
         foreach (ICommand cmd in registry.All())
         {
@@ -96,7 +104,19 @@ internal static partial class Composition
     {
         IConfigPathResolver configPathResolver = sp.GetRequiredService<IConfigPathResolver>();
         string configPath = configPathResolver.DefaultConfigPath;
-        AppConfig appConfig = ConfigLoader.LoadOrDefault(configPath);
+        AppConfig appConfig;
+        try
+        {
+            appConfig = ConfigLoader.LoadOrDefault(configPath);
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            logger.LogError($"config: {configPath} could not be read: {ex.Message}");
+            sp.GetRequiredService<INotifier>().Show(
+                "AskMeFirst can't read its config",
+                $"Your rules are off until this file is fixed:\n{configPath}\n\n{ex.Message}");
+            return ConfigLoader.LoadDefault();
+        }
         logger.LogInfo($"config: {configPath} ({appConfig.Rules.Count} rules, {(File.Exists(configPath) ? "user" : "embedded")})");
         if (!ConfigValidator.Validate(appConfig, logger))
         {

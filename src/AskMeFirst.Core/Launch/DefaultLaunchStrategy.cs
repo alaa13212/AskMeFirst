@@ -7,7 +7,7 @@ public sealed class DefaultLaunchStrategy : IBrowserLaunchStrategy
 {
     public static readonly DefaultLaunchStrategy Instance = new();
 
-    public string[] BuildArguments(Uri url, BrowserProfile? profile)
+    public string[] BuildArguments(Uri url, BrowserProfile? profile, bool isPrivate = false)
     {
         return [url.ToString()];
     }

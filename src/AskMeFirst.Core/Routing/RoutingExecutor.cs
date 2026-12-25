@@ -26,7 +26,7 @@ public sealed class RoutingExecutor(
             return new Failure(intent.NotFoundExitCode, message);
         }
 
-        Browser resolved = profileResolver.Resolve(browser, intent.ProfileId);
+        Browser resolved = profileResolver.Resolve(browser, intent.ProfileId) with { Private = intent.Private };
         bool strip = intent.StripTrackingOverride ?? appConfig.Settings.StripTracking;
         Uri finalUrl = strip ? stripper.Strip(url) : url;
         return new Success(resolved, finalUrl, url);

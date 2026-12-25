@@ -25,6 +25,17 @@ public class LaunchStrategyTests
         Assert.Equal(["--profile-directory=Default", "https://example.com/"], args);
     }
 
+    [Theory]
+    [InlineData("chrome", "--incognito")]
+    [InlineData("edge", "--inprivate")]
+    [InlineData("opera", "--private")]
+    [InlineData("firefox", "-private-window")]
+    public void Private_AddsBrowserSpecificFlag(string browserId, string flag)
+    {
+        string[] args = BrowserLaunchStrategies.For(browserId).BuildArguments(SampleUrl, null, isPrivate: true);
+        Assert.Equal([flag, "https://example.com/"], args);
+    }
+
     [Fact]
     public void Chromium_FlagsBeforeUrl()
     {

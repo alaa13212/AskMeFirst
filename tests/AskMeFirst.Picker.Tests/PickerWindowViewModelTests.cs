@@ -1,3 +1,4 @@
+using AskMeFirst.Core.Config;
 using AskMeFirst.Core.Launch;
 using AskMeFirst.Core.Models;
 using AskMeFirst.Core.Routing;
@@ -185,6 +186,34 @@ public class PickerWindowViewModelTests
         await Task.Yield();
 
         Assert.Equal("https://t.co/abc", vm.DisplayUrl);
+    }
+
+    [Fact]
+    public void Commit_Always_SavesTheChosenProfile_BeforeReturning()
+    {
+        Browser chrome = MakeBrowser("chrome", "Chrome", "/chrome");
+        BrowserProfile work = new("Work", "Profile 6", IsDefault: false);
+        PickerRequest request = new(new Uri("https://www.github.com/x"), null, [new PickerBrowserOption(chrome, work)]);
+        string path = Path.Combine(Path.GetTempPath(), $"askmefirst-vm-{Guid.NewGuid():N}.json");
+        try
+        {
+            PickerWindowViewModel vm = new(request, new TestLogger(), new JsonConfigWriter(path, new TestLogger()));
+            vm.RememberOptions[0].IsSelected = false;
+            vm.RememberOptions[2].IsSelected = true;
+
+            vm.CommitCommand.Execute(null);
+
+            AppConfig saved = ConfigLoader.LoadFromFile(path);
+            Rule rule = Assert.Single(saved.Rules);
+            Assert.Equal(["*.github.com"], rule.When.UrlMatchesAny);
+            ProfileSpec profile = Assert.Single(saved.Profiles);
+            Assert.Equal(profile.Id, rule.Then.ProfileId);
+            Assert.Equal("Profile 6", profile.Directory);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     private static Browser MakeBrowser(string id, string displayName, string executablePath)

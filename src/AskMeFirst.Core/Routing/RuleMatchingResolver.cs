@@ -25,6 +25,7 @@ public sealed class RuleMatchingResolver : ITargetResolver
             decision.ProfileId,
             decision.StripTracking,
             NotFoundExitCode: RoutingExitCode.RuleBrowserNotFound,
-            NotFoundMessagePrefix: "Rule matched browser");
+            NotFoundMessagePrefix: "Rule matched browser",
+            Private: decision.Private);
     }
 }

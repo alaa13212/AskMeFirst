@@ -8,7 +8,5 @@ public sealed record RoutingDecision
 
     public bool Private { get; init; }
 
-    public bool StripTracking { get; init; } = true;
-
-    public bool Unshorten { get; init; }
+    public bool? StripTracking { get; init; }
 }

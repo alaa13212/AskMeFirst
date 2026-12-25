@@ -6,8 +6,6 @@ using AskMeFirst.Picker.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 
 namespace AskMeFirst.Picker.Services;
 
@@ -59,11 +57,6 @@ public sealed class AvaloniaPickerLauncher : IPickerLauncher
                 if (desktop is null)
                 {
                     return;
-                }
-
-                if (Application.Current!.Styles.Count == 0)
-                {
-                    Application.Current.Styles.Add(new FluentTheme());
                 }
 
                 const int width = 720;

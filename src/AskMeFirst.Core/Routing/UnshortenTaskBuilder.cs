@@ -7,11 +7,12 @@ public sealed class UnshortenTaskBuilder(
     IUnshortener unshortener,
     IShortenerDomainList shortenerDomains,
     TrackingStripper stripper,
-    ILogger logger) : IUnshortenTaskBuilder
+    ILogger logger,
+    bool enabled = true) : IUnshortenTaskBuilder
 {
     public Task<string?>? Build(Uri url)
     {
-        if (string.IsNullOrEmpty(url.Host) || !shortenerDomains.IsKnown(url.Host))
+        if (!enabled || string.IsNullOrEmpty(url.Host) || !shortenerDomains.IsKnown(url.Host))
         {
             return null;
         }
@@ -31,7 +32,7 @@ public sealed class UnshortenTaskBuilder(
             {
                 return null;
             }
-            return stripper.Strip(resolvedUri).ToString();
+            return stripper.StripIfEnabled(resolvedUri).ToString();
         }
         catch (OperationCanceledException)
         {

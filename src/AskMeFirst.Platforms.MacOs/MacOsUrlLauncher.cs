@@ -20,14 +20,11 @@ public sealed class MacOsUrlLauncher(ILogger logger) : IUrlLauncher
 
     private void LaunchAppBundle(Browser browser, Uri url)
     {
-        string[] strategyArgs = browser.LaunchStrategy.BuildArguments(url, browser.Profile);
-        List<string> full = ["open", "-a", browser.ExecutablePath];
-        if (strategyArgs.Length > 0)
-        {
-            full.Add("--args");
-            full.AddRange(strategyArgs);
-        }
-        logger.LogInfo($"$ /usr/bin/{string.Join(' ', full)}");
+        string[] strategyArgs = browser.LaunchStrategy.BuildArguments(url, browser.Profile, browser.Private);
+        List<string> full = strategyArgs.Length == 1
+            ? ["-a", browser.ExecutablePath, strategyArgs[0]]
+            : ["-n", "-a", browser.ExecutablePath, "--args", .. strategyArgs];
+        logger.LogInfo($"$ /usr/bin/open {string.Join(' ', full)}");
 
         ProcessStartInfo psi = new()
         {
@@ -43,7 +40,7 @@ public sealed class MacOsUrlLauncher(ILogger logger) : IUrlLauncher
 
     private void LaunchExecutable(Browser browser, Uri url)
     {
-        string[] args = browser.LaunchStrategy.BuildArguments(url, browser.Profile);
+        string[] args = browser.LaunchStrategy.BuildArguments(url, browser.Profile, browser.Private);
         logger.LogInfo($"$ {browser.ExecutablePath} {string.Join(' ', args)}");
 
         ProcessStartInfo psi = new()

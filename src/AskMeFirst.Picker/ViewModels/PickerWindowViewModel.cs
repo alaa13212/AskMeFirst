@@ -108,8 +108,7 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         if (rememberOpt.Kind != RememberKind.Once && _configWriter is not null)
         {
             Rule rule = BuildRememberRule(rememberOpt.Kind);
-            _ = WriteRuleAsync(rule);
-            ruleWritten = true;
+            ruleWritten = TryWriteRule(rule, BuildProfileSpec(browser));
         }
 
         _recentPicks.Append(new RecentPickEntry(
@@ -216,9 +215,12 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         [
             new(RememberKind.Once, "Just this once"),
             new(RememberKind.AlwaysExactHost, $"Always {host}", isAvailable: hasHost, unavailableReason: "No host in URL"),
-            new(RememberKind.AlwaysWildcardHost, $"Always *.{host}", isAvailable: hasHost, unavailableReason: "No host in URL"),
+            new(RememberKind.AlwaysWildcardHost, $"Always {SiteOf(host)} and its subdomains", isAvailable: hasHost, unavailableReason: "No host in URL"),
         ];
     }
+
+    private static string SiteOf(string host) =>
+        host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host["www.".Length..] : host;
 
     private Rule BuildRememberRule(RememberKind kind)
     {
@@ -227,14 +229,14 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         RuleWhen when = kind switch
         {
             RememberKind.AlwaysExactHost    => new RuleWhen { UrlMatchesAny = [host] },
-            RememberKind.AlwaysWildcardHost => new RuleWhen { UrlMatchesAny = [$"*.{host}"] },
+            RememberKind.AlwaysWildcardHost => new RuleWhen { UrlMatchesAny = [$"*.{SiteOf(host)}"] },
             _                               => new RuleWhen(),
         };
 
         string name = kind switch
         {
-            RememberKind.AlwaysExactHost    => $"Remembered: * {host}",
-            RememberKind.AlwaysWildcardHost => $"Remembered: * *.{host}",
+            RememberKind.AlwaysExactHost    => host,
+            RememberKind.AlwaysWildcardHost => $"*.{SiteOf(host)}",
             _                               => "Remembered",
         };
 
@@ -242,10 +244,9 @@ public sealed partial class PickerWindowViewModel : ObservableObject, IDisposabl
         RuleThen then = new()
         {
             Browser = browserOpt.Browser.Id,
-            StripTracking = true,
         };
 
-return new Rule
+        return new Rule
         {
             Name = name,
             Priority = 50,
@@ -255,20 +256,33 @@ return new Rule
         };
     }
 
-    private async Task WriteRuleAsync(Rule rule)
+    private static ProfileSpec? BuildProfileSpec(Browser browser)
     {
-        if (_configWriter is null)
+        if (browser.Profile is not { } profile)
         {
-            return;
+            return null;
         }
+        string slug = string.Concat(profile.Name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-'));
+        return new ProfileSpec
+        {
+            Id = $"{browser.Id}-{slug}",
+            BrowserId = browser.Id,
+            Name = profile.Name,
+            Directory = profile.DirectoryName,
+        };
+    }
+
+    private bool TryWriteRule(Rule rule, ProfileSpec? profile)
+    {
         try
         {
-            await Task.Run(() => _configWriter.AppendRule(rule)).ConfigureAwait(false);
-            _logger.LogInfo($"Wrote remember rule: {rule.Name}");
+            _configWriter!.AppendRule(rule, profile);
+            return true;
         }
         catch (Exception ex)
         {
             _logger.LogError($"Failed to write remember rule: {ex.Message}");
+            return false;
         }
     }
 }

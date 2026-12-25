@@ -8,13 +8,17 @@ public sealed class FirefoxLaunchStrategy : IBrowserLaunchStrategy
 {
     public static readonly FirefoxLaunchStrategy Instance = new();
 
-    public string[] BuildArguments(Uri url, BrowserProfile? profile)
+    public string[] BuildArguments(Uri url, BrowserProfile? profile, bool isPrivate = false)
     {
         List<string> args = [];
         if (profile is not null)
         {
             args.Add("-profile");
             args.Add(ResolveProfilePath(profile.DirectoryName));
+        }
+        if (isPrivate)
+        {
+            args.Add("-private-window");
         }
         args.Add(url.ToString());
         return [.. args];

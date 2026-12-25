@@ -28,16 +28,13 @@ public class RuleRouterTests
         return new RuleRouter(
             resolvers,
             executor,
-            inv,
             pickerLauncher,
             usePickerAsCatchAll: false,
-            appConfig.Profiles,
-            profiles,
+            new PickerRequestBuilder(inv, profiles, appConfig.Profiles, stripper, new FakeUnshortenTaskBuilder()),
             launcher,
             logger,
             new NullNotifier(),
-            new FixedTimeProvider(now ?? Monday10amUtc),
-            new FakeUnshortenTaskBuilder());
+            new FixedTimeProvider(now ?? Monday10amUtc));
     }
 
     private static AppConfig TenRuleConfig()
@@ -306,6 +303,45 @@ public class RuleRouterTests
         Assert.Equal(0, code);
         Assert.DoesNotContain("utm_source", launcher.Launches[0].Url.ToString());
         Assert.Contains("q=keep", launcher.Launches[0].Url.ToString());
+    }
+
+    [Fact]
+    public void RuleWithoutStripTracking_FollowsGlobalSetting()
+    {
+        AppConfig config = new()
+        {
+            Settings = new Settings { StripTracking = false },
+            Rules = [new() { When = new() { UrlMatchesAny = ["example.com"] }, Then = new() { Browser = "chrome", Private = true } }],
+        };
+        FakeInventory inv = new() { Browsers = { TestBrowser.Make("chrome", "Chrome", "/chrome") } };
+        FakeLauncher launcher = new();
+        RuleRouter router = BuildRouter(inv, launcher, new FakeProfileDetector(), new FakeLogger(), config);
+
+        router.Route(new Uri("https://example.com/?utm_source=x"), null, null);
+
+        (Browser browser, Uri url) = Assert.Single(launcher.Launches);
+        Assert.Equal("?utm_source=x", url.Query);
+        Assert.True(browser.Private);
+    }
+
+    [Fact]
+    public void InvalidRegexRule_IsSkipped()
+    {
+        AppConfig config = new()
+        {
+            Rules =
+            [
+                new() { Priority = 9, When = new() { UrlRegex = "invalid[" }, Then = new() { Browser = "none" } },
+                new() { When = new() { UrlMatchesAny = ["example.com"] }, Then = new() { Browser = "chrome" } },
+            ],
+        };
+        FakeInventory inv = new() { Browsers = { TestBrowser.Make("chrome", "Chrome", "/chrome") } };
+        FakeLauncher launcher = new();
+        RuleRouter router = BuildRouter(inv, launcher, new FakeProfileDetector(), new FakeLogger(), config);
+
+        router.Route(new Uri("https://example.com/"), null, null);
+
+        Assert.Equal("chrome", Assert.Single(launcher.Launches).Browser.Id);
     }
 
     [Fact]

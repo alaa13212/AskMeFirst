@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using AskMeFirst.Core.Abstractions;
-using AskMeFirst.Core.Config;
 using AskMeFirst.Core.Models;
-using AskMeFirst.Core.Profiles;
 using AskMeFirst.Core.Routing;
 
 namespace AskMeFirst.Core;
@@ -10,16 +8,13 @@ namespace AskMeFirst.Core;
 public sealed class RuleRouter(
     IReadOnlyList<ITargetResolver> resolvers,
     IRoutingExecutor executor,
-    IBrowserInventory browserInventory,
     IPickerLauncher pickerLauncher,
     bool usePickerAsCatchAll,
-    IReadOnlyList<ProfileSpec> profileSpecs,
-    IBrowserProfileDetector profileDetector,
+    PickerRequestBuilder pickerRequests,
     IUrlLauncher launcher,
     ILogger logger,
     INotifier notifier,
-    TimeProvider timeProvider,
-    IUnshortenTaskBuilder unshortenTasks)
+    TimeProvider timeProvider)
 {
     public RouteResult Route(Uri url, string? explicitBrowserId, string? explicitProfileId)
     {
@@ -47,8 +42,7 @@ public sealed class RuleRouter(
         {
             if (usePickerAsCatchAll)
             {
-                PickerRequest request = BuildPickerRequest(url);
-                exitCode = HandlePicker(request, url);
+                exitCode = HandlePicker(pickerRequests.Build(url), url);
             }
             else
             {
@@ -73,12 +67,14 @@ public sealed class RuleRouter(
         outcome switch
         {
             Success success => LogAndLaunch(success, url),
+            Failure { Code: RoutingExitCode.RuleBrowserNotFound } failure when usePickerAsCatchAll =>
+                AskInstead(failure, url),
             Failure failure => LogAndReturnFailure(failure),
             ShowPicker showPicker => HandlePicker(showPicker.Request, url),
             _ => throw new InvalidOperationException($"Unknown outcome: {outcome.GetType().Name}"),
         };
 
-private int LogAndLaunch(Success success, Uri url)
+    private int LogAndLaunch(Success success, Uri url)
     {
         string profileSuffix = success.Browser.Profile is null ? "" : $" [profile: {success.Browser.Profile.Name}]";
         logger.LogInfo($"Routing {url} → {success.Browser.DisplayName} ({success.Browser.ExecutablePath}){profileSuffix}");
@@ -89,21 +85,16 @@ private int LogAndLaunch(Success success, Uri url)
         return TryLaunch(success.Browser, success.FinalUrl, success.Browser.DisplayName, url);
     }
 
+    private int AskInstead(Failure failure, Uri url)
+    {
+        logger.LogWarn($"{failure.Message}. Asking instead.");
+        return HandlePicker(pickerRequests.Build(url), url);
+    }
+
     private int LogAndReturnFailure(Failure failure)
     {
         logger.LogError(failure.Message);
         return (int)failure.Code;
-    }
-
-    private PickerRequest BuildPickerRequest(Uri url)
-    {
-        IReadOnlyList<Browser> browsers = browserInventory.Discover();
-        IReadOnlyList<PickerBrowserOption> options = PickerOptions.Build(browsers, profileDetector);
-        IReadOnlyList<PickerBrowserOption> filtered = PinnedProfileFilter.Filter(options, profileSpecs);
-        return new PickerRequest(
-            OriginalUrl: url,
-            UnshortenTask: unshortenTasks.Build(url),
-            AvailableBrowsers: filtered);
     }
 
     private int HandlePicker(PickerRequest request, Uri url)
@@ -142,7 +133,7 @@ private int LogAndLaunch(Success success, Uri url)
             logger.LogError($"Browser launch failed: {ex.Message}");
             notifier.Show(
                 title: "Couldn't open browser",
-                message: $"Couldn't open {displayName} for {originalUrl}. The URL is in your recent picks; try again.");
+                message: $"Couldn't open {displayName} for {originalUrl}. Try the link again.");
             return (int)RoutingExitCode.BrowserNotFound;
         }
     }

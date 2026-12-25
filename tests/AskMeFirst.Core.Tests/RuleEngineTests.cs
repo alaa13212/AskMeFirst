@@ -120,7 +120,6 @@ public class RuleEngineTests
                     ProfileId = "firefox-work",
                     Private = true,
                     StripTracking = false,
-                    Unshorten = true,
                 },
             },
         };
@@ -130,6 +129,5 @@ public class RuleEngineTests
         Assert.Equal("firefox-work", decision.ProfileId);
         Assert.True(decision.Private);
         Assert.False(decision.StripTracking);
-        Assert.True(decision.Unshorten);
     }
 }

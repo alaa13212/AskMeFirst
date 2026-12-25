@@ -69,16 +69,13 @@ public class NotificationOnLaunchFailureTests
         return new RuleRouter(
             resolvers,
             executor,
-            inv,
             picker ?? new RecordingPickerLauncher(),
             usePickerAsCatchAll,
-            empty.Profiles,
-            new FakeProfileDetector(),
+            new PickerRequestBuilder(inv, new FakeProfileDetector(), empty.Profiles, stripper, new FakeUnshortenTaskBuilder()),
             launcher,
             logger,
             notifier,
-            new FixedTimeProvider(new DateTimeOffset(2026, 6, 1, 10, 0, 0, TimeSpan.Zero)),
-            new FakeUnshortenTaskBuilder());
+            new FixedTimeProvider(new DateTimeOffset(2026, 6, 1, 10, 0, 0, TimeSpan.Zero)));
     }
 
     private sealed class BrowserLaunchingPickerLauncher(Browser browser) : IPickerLauncher
